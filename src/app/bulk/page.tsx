@@ -1,16 +1,17 @@
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
+import { ToolGuide } from '@/components/content/ToolGuide';
 import { BulkLookupClient } from '@/components/BulkLookupClient';
 import { PageHeader } from '@/components/PageHeader';
 
-export const metadata: Metadata = {
-    title: 'Bulk Lookup — Paste a List of Names or Roll Numbers',
-    description:
-        'Paste any list of NSUT, DTU or IGDTUW students — names, roll numbers, or college emails — and Result Hub finds every profile, CGPA and rank in one go.',
-    alternates: { canonical: 'https://www.resulthubnsut.com/bulk' },
-};
+export const metadata = pageSeo({
+    title: 'Bulk Result Lookup by Name or Roll Number',
+    description: 'Paste a list of NSUT, DTU or IGDTUW names, roll numbers or college emails and get every CGPA and rank, plus the CGPA after subject drops.',
+    path: '/bulk',
+});
 
 export default function BulkLookupPage() {
     return (
+        <>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
             <PageHeader
                 title="Bulk lookup"
@@ -18,5 +19,7 @@ export default function BulkLookupPage() {
             />
             <BulkLookupClient />
         </div>
+        <ToolGuide tool="bulk" />
+        </>
     );
 }

@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import { WrappedClient } from '@/components/WrappedClient';
+import { unlistedSeo } from '@/lib/seo';
 
 interface Props {
     params: Promise<{ slug: string[] }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { slug } = await params;
+    const rollNo = decodeURIComponent(slug.slice(0, -1).join('/')).toUpperCase();
+    return unlistedSeo(`Semester ${slug[slug.length - 1]} Wrapped for ${rollNo}`, 'A semester in numbers: SGPA, best and toughest subjects, and batch standing.');
 }
 
 export default async function WrappedSharePage({ params }: Props) {

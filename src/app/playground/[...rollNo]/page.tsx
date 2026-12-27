@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { unlistedSeo } from '@/lib/seo';
 import { PlaygroundClient } from '@/components/playground/PlaygroundClient';
 
 type Props = { params: Promise<{ rollNo: string[] }> };
@@ -7,11 +8,7 @@ type Props = { params: Promise<{ rollNo: string[] }> };
 const toRollNo = (parts: string[]) => decodeURIComponent(parts.join('/')).toUpperCase();
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    return {
-        title: `${toRollNo((await params).rollNo)} — CGPA Playground`,
-        robots: { index: false, follow: true },
-        alternates: { canonical: 'https://www.resulthubnsut.com/playground' },
-    };
+    return unlistedSeo(`${toRollNo((await params).rollNo)} CGPA Playground`, 'Try subject drops and grade changes and see the new CGPA.');
 }
 
 export default async function StudentPlaygroundPage({ params }: Props) {

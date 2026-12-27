@@ -1,35 +1,12 @@
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Result Hub DTU — Check DTU Results, SGPA Leaderboard & Analytics',
-  description:
-    'Result Hub DTU is the fastest way to check DTU results online. Search any Delhi Technological University student by name or roll number, view SGPA & CGPA, branch-wise leaderboards, semester analytics, subject difficulty and more — free on ResultHub.',
-  keywords: [
-    'result hub dtu',
-    'resulthub dtu',
-    'resulthubdtu',
-    'result hub',
-    'resulthub',
-    'DTU result hub',
-    'DTU results',
-    'DTU result checker',
-    'DTU SGPA',
-    'DTU CGPA calculator',
-    'DTU leaderboard',
-    'DTU semester results',
-    'Delhi Technological University results',
-    'DTU branch wise results',
-    'DTU analytics',
-  ],
-  alternates: { canonical: 'https://www.resulthubnsut.com/dtu' },
-  openGraph: {
-    title: 'Result Hub DTU — DTU Results, SGPA Leaderboard & Analytics',
-    description:
-      'Check DTU results instantly on Result Hub DTU. SGPA leaderboards, semester analytics, subject difficulty, compare students & CGPA calculator — free for all Delhi Technological University students.',
-    url: 'https://www.resulthubnsut.com/dtu',
-  },
-};
+export const metadata = pageSeo({
+    title: 'Result Hub DTU: DTU Results, SGPA Ranks & Analytics',
+    description: 'Check DTU results by name or roll number on Result Hub DTU. See SGPA, CGPA, grades, branch ranks, subject difficulty and batch analytics. Free.',
+    path: '/dtu',
+    absoluteTitle: true,
+});
 
 const dtuFeatures = [
   { href: '/result', title: 'DTU Results & Leaderboards', desc: 'Search any DTU student by name or roll number — full result with SGPA, grades, and batch rank.' },

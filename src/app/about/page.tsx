@@ -1,11 +1,11 @@
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'About Result Hub — Built by Students, for Students',
-  description:
-    'Result Hub (ResultHub) is a free, student-built platform for DTU, NSUT & IGDTUW results, leaderboards, and analytics. Meet the team behind Result Hub DTU & NSUT.',
-  alternates: { canonical: 'https://www.resulthubnsut.com/about' },
-};
+export const metadata = pageSeo({
+    title: 'About ResultHub and the Students Behind It',
+    description: 'ResultHub is a free, independent student project for NSUT, DTU and IGDTUW results. Meet the makers and see where the data comes from.',
+    path: '/about',
+    absoluteTitle: true,
+});
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -240,7 +240,13 @@ export default function AboutPage() {
                 </p>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     If you spot an inaccuracy in your own data, please cross-check with your official
-                    marksheet from NSUT. We are not affiliated with NSUT officially in any capacity.
+                    marksheet, then <Link href="/contact" className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>tell us</Link>.
+                    We are not officially affiliated with NSUT, DTU or IGDTUW in any capacity.
+                </p>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    See also our <Link href="/privacy" className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>Privacy Policy</Link>,{' '}
+                    <Link href="/terms" className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>Terms</Link> and{' '}
+                    <Link href="/guides" className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>guides</Link>.
                 </p>
             </div>
         </div>

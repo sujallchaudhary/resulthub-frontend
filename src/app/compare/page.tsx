@@ -1,11 +1,11 @@
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
+import { ToolGuide } from '@/components/content/ToolGuide';
 
-export const metadata: Metadata = {
-  title: 'Compare DTU & NSUT Students — SGPA Comparison',
-  description:
-    'Compare DTU, NSUT & IGDTUW students side by side on Result Hub — SGPA across every semester, subject grades, and rank, all in one view.',
-  alternates: { canonical: 'https://www.resulthubnsut.com/compare' },
-};
+export const metadata = pageSeo({
+    title: 'Compare NSUT & DTU Students by SGPA',
+    description: 'Put up to 10 NSUT, DTU or IGDTUW students side by side and compare CGPA, rank and SGPA for every semester.',
+    path: '/compare',
+});
 
 import { CompareSearchForm } from '@/components/CompareSearchForm';
 import { CompareGate } from '@/components/CompareGate';
@@ -17,7 +17,12 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     const rollsArray = params.rolls ? params.rolls.split(',').filter(Boolean) : [];
 
     if (rollsArray.length === 0) {
-        return <CompareGate />;
+        return (
+            <>
+                <CompareGate />
+                <ToolGuide tool="compare" />
+            </>
+        );
     }
 
     const cappedRolls = rollsArray.slice(0, 10);

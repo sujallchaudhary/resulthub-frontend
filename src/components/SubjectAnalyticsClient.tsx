@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { Search, Loader2, AlertTriangle, ArrowLeft, X } from 'lucide-react';
 import { SubjectAnalytics, fetchSubjectAnalytics, fetchSubjectCodes } from '@/lib/data';
 import { formatGrade } from '@/lib/utils';
-import { useCollege } from '@/components/CollegeProvider';
+import { useCollege, type College } from '@/components/CollegeProvider';
 import { PageHeader } from '@/components/PageHeader';
 import { GRADE_ORDER, gradeColor, normalizeGrade } from '@/lib/grades';
 import { verdictStyle } from '@/lib/subjectVerdict';
@@ -74,12 +74,16 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub?: s
     );
 }
 
-export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }) {
-    const { college } = useCollege();
+export function SubjectAnalyticsClient({ initialCode, initial }: {
+    initialCode?: string;
+    /** Loaded on the server for /subjects/[code]. */
+    initial?: { data: SubjectAnalytics; college: College };
+}) {
+    const { college, setCollege } = useCollege();
     const [code, setCode] = useState(initialCode ?? '');
-    const [data, setData] = useState<SubjectAnalytics | null>(null);
+    const [data, setData] = useState<SubjectAnalytics | null>(initial?.data ?? null);
     // Unfiltered response for the current subject — source of the year/branch filter options.
-    const [baseData, setBaseData] = useState<SubjectAnalytics | null>(null);
+    const [baseData, setBaseData] = useState<SubjectAnalytics | null>(initial?.data ?? null);
     const [filters, setFilters] = useState<Filters>(NO_FILTERS);
     const [filterLoading, setFilterLoading] = useState(false);
     const [filterEmpty, setFilterEmpty] = useState(false);
@@ -111,7 +115,7 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    const load = useCallback(async (rawCode: string, initialFilters: Filters = NO_FILTERS) => {
+    const load = useCallback(async (rawCode: string, initialFilters: Filters = NO_FILTERS, from: College = college) => {
         const cleaned = rawCode.trim().toUpperCase();
         if (!cleaned) return;
         setLoading(true);
@@ -121,8 +125,8 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
         try {
             const hasFilters = Boolean(initialFilters.year || initialFilters.branch);
             const [base, filtered] = await Promise.all([
-                fetchSubjectAnalytics(cleaned, college),
-                hasFilters ? fetchSubjectAnalytics(cleaned, college, initialFilters) : Promise.resolve(null),
+                fetchSubjectAnalytics(cleaned, from),
+                hasFilters ? fetchSubjectAnalytics(cleaned, from, initialFilters) : Promise.resolve(null),
             ]);
             if (base) {
                 // Older API deployments ignore the filter params (no `scope` field) — fall back to unfiltered.
@@ -178,7 +182,10 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
     useEffect(() => {
         if (initialCode && !didAutoLoad.current) {
             didAutoLoad.current = true;
-            load(initialCode, readFiltersFromUrl());
+            const urlFilters = readFiltersFromUrl();
+            // The subject decides the college, so filters and the search box match it.
+            if (initial) setCollege(initial.college);
+            if (!initial || urlFilters.year || urlFilters.branch) load(initialCode, urlFilters, initial?.college);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

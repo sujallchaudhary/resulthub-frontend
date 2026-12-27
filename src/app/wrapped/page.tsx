@@ -1,14 +1,19 @@
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
+import { ToolGuide } from '@/components/content/ToolGuide';
 
-export const metadata: Metadata = {
-  title: 'Semester Wrapped — Your DTU & NSUT Recap',
-  description:
-    'Semester Wrapped on Result Hub — a personalized recap of your DTU or NSUT semester: SGPA journey, rank, top subjects, and a shareable card.',
-  alternates: { canonical: 'https://www.resulthubnsut.com/wrapped' },
-};
+export const metadata = pageSeo({
+    title: 'Semester Wrapped: Your NSUT or DTU Recap',
+    description: 'Turn your NSUT, DTU or IGDTUW semester into a short story with your SGPA, best subjects and batch standing, and a card to share.',
+    path: '/wrapped',
+});
 
 import { WrappedClient } from '@/components/WrappedClient';
 
 export default function WrappedPage() {
-    return <WrappedClient />;
+    return (
+        <>
+            <WrappedClient />
+            <ToolGuide tool="wrapped" />
+        </>
+    );
 }

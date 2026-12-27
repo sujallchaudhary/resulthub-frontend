@@ -1,14 +1,19 @@
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
+import { ToolGuide } from '@/components/content/ToolGuide';
 
-export const metadata: Metadata = {
-  title: 'DTU & NSUT Analytics — SGPA Trends & Toppers',
-  description:
-    'Branch-wise SGPA trends, topper lists, and semester performance breakdowns for DTU, NSUT & IGDTUW on Result Hub — live analytics built from real results.',
-  alternates: { canonical: 'https://www.resulthubnsut.com/analytics' },
-};
+export const metadata = pageSeo({
+    title: 'NSUT & DTU Analytics: CGPA and Toppers',
+    description: 'CGPA spread, branch averages, grade distribution and toppers for each NSUT, DTU and IGDTUW batch, worked out from real results.',
+    path: '/analytics',
+});
 
 import AnalyticsDashboardClient from '@/components/AnalyticsDashboardClient';
 
 export default function AnalyticsDashboard() {
-    return <AnalyticsDashboardClient />;
+    return (
+        <>
+            <AnalyticsDashboardClient />
+            <ToolGuide tool="analytics" />
+        </>
+    );
 }

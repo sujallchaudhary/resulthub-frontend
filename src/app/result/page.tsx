@@ -1,13 +1,12 @@
 export const dynamic = 'force-dynamic';
 
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Check DTU & NSUT Results — SGPA Leaderboards',
-  description:
-    'Check DTU, NSUT & IGDTUW semester results on Result Hub. Search by name or roll number to see SGPA, subject-wise grades, and batch rank — with sortable leaderboards by branch and batch.',
-  alternates: { canonical: 'https://www.resulthubnsut.com/result' },
-};
+export const metadata = pageSeo({
+    title: 'NSUT & DTU Results with SGPA and Ranks',
+    description: 'Search NSUT, DTU and IGDTUW results by name or roll number, or browse leaderboards by batch and branch with CGPA, rank and SGPA for each semester.',
+    path: '/result',
+});
 
 import { Suspense } from 'react';
 import { fetchFilteredStudents, fetchFilterOptions, Student } from '@/lib/data';

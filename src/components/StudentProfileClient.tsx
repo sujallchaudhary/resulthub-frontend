@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, TrendingUp, TrendingDown, Minus, BookOpen, Flask
 import { SgpaChart } from '@/components/Charts';
 import { GradeBadge } from '@/components/GradeBadge';
 import { RollNoSaver } from '@/components/RollNoSaver';
-import { useCollege } from '@/components/CollegeProvider';
+import { useCollege, type College } from '@/components/CollegeProvider';
 import { SubjectHoverLink } from '@/components/SubjectHoverLink';
 import { fetchStudentProfile, recordProfileView, Student } from '@/lib/data';
 import { GRADE_ORDER, gradeColor, normalizeGrade } from '@/lib/grades';
@@ -145,14 +145,20 @@ function SemesterSection({ semesters, scores }: {
 }
 
 // ── Main client component ─────────────────────────────────
-export default function StudentProfileClient({ rollNo }: { rollNo: string }) {
-    const { college } = useCollege();
+export default function StudentProfileClient({ rollNo, initial }: {
+    rollNo: string;
+    /** Loaded on the server. Missing only if the API didn't answer; then the browser tries. */
+    initial?: { student: Student; college: College };
+}) {
+    const chosen = useCollege().college;
+    const college = initial?.college ?? chosen;
     const router = useRouter();
-    const [student, setStudent] = useState<Student | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [viewCount, setViewCount] = useState<number | null>(null);
+    const [student, setStudent] = useState<Student | null>(initial?.student ?? null);
+    const [loading, setLoading] = useState(!initial);
+    const [viewCount, setViewCount] = useState<number | null>(initial?.student.profile_views ?? null);
 
     useEffect(() => {
+        if (initial) return;
         setLoading(true);
         fetchStudentProfile(rollNo, college)
             .then((s) => {
@@ -161,7 +167,7 @@ export default function StudentProfileClient({ rollNo }: { rollNo: string }) {
             })
             .catch(() => setStudent(null))
             .finally(() => setLoading(false));
-    }, [rollNo, college]);
+    }, [rollNo, college, initial]);
 
     // Count each profile at most once per browser session (also guards against
     // React strict-mode double-firing effects in dev).

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { LinkPending } from '@/components/LinkPending';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
 import { formatGrade } from '@/lib/utils';
 
@@ -117,7 +118,7 @@ function MobileStudentCard({ student, displayRank }: { student: Student; display
             <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="min-w-0">
                     <p className="font-semibold text-sm truncate" style={{ color: 'var(--text-primary)' }}>
-                        {student.name}
+                        {student.name}<LinkPending />
                     </p>
                     <p className="mono text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
                         {student.rollNo}
@@ -292,7 +293,7 @@ export default function StudentList({
                                                 className="font-medium hover:underline"
                                                 style={{ color: 'var(--text-primary)', textDecorationColor: 'var(--accent)' }}
                                             >
-                                                {s.name}
+                                                {s.name}<LinkPending />
                                             </Link>
                                         </td>
                                         <td>

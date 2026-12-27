@@ -158,8 +158,8 @@ export default function AboutPage() {
 </p>
 
 <p>
-    While ResultHubDTU was useful, over time it became cluttered with ads and
-    still lacked several features students actually wanted. We decided to build
+    While ResultHubDTU was useful, it lacked several features students
+    actually wanted. We decided to build
     something better - a cleaner platform with a significantly improved UI and
     tools that make exploring academic data easier and more meaningful.
 </p>
@@ -231,14 +231,14 @@ export default function AboutPage() {
                         Data Accuracy Disclaimer
                     </h3>
                 </div>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     All academic data on ResultHubNSUT has been collected and processed using OCR
                     (Optical Character Recognition) from official marksheet documents. While we strive
                     for accuracy, OCR is an imperfect process — there may be occasional discrepancies
                     in marks, grades, or other values. This data is provided for informational and
                     analytical purposes only.
                 </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     If you spot an inaccuracy in your own data, please cross-check with your official
                     marksheet from NSUT. We are not affiliated with NSUT officially in any capacity.
                 </p>

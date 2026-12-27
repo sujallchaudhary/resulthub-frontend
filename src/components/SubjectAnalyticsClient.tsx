@@ -5,32 +5,18 @@ import { Search, Loader2, AlertTriangle, ArrowLeft, X } from 'lucide-react';
 import { SubjectAnalytics, fetchSubjectAnalytics, fetchSubjectCodes } from '@/lib/data';
 import { formatGrade } from '@/lib/utils';
 import { useCollege } from '@/components/CollegeProvider';
-import { BrandHeading } from '@/components/BrandHeading';
+import { PageHeader } from '@/components/PageHeader';
+import { GRADE_ORDER, gradeColor, normalizeGrade } from '@/lib/grades';
+import { verdictStyle } from '@/lib/subjectVerdict';
 import {
     MarksHistogramChart,
     BranchAvgMarksChart,
     SubjectYearTrendChart,
 } from '@/components/AnalyticsCharts';
 
-// Fallback ordering for legacy responses without grade_breakdown (NSUT/DTU convention: O above A+).
-const GRADE_ORDER = ['O', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'P', 'F', 'FD'];
-const GRADE_COLORS: Record<string, string> = {
-    'A+': '#059669', O: '#2D6A4F', A: '#3B82F6',
-    'B+': '#14B8A6', B: '#F59E0B', 'C+': '#FB923C', C: '#F97316',
-    D: '#EA580C', P: '#A16207', F: '#EF4444', FD: '#DC2626',
-};
-
 type GradeRow = { grade: string; count: number; percentage: number };
 type Filters = { year: string; branch: string };
 const NO_FILTERS: Filters = { year: '', branch: '' };
-
-/** Normalise legacy grade keys from older API deployments ("0" → "O", "c" → "C", drop RL/blank). */
-function normaliseGradeKey(raw: string): string | null {
-    const g = raw.trim().toUpperCase();
-    if (g === '0') return 'O';
-    if (!g || g === 'RL') return null;
-    return g;
-}
 
 /**
  * Rows ordered best → worst. Uses the API's grade_breakdown when present (handles IGDTUW's A+
@@ -42,8 +28,8 @@ function buildGradeRows(data: SubjectAnalytics): GradeRow[] {
     }
     const counts: Record<string, number> = {};
     for (const [k, v] of Object.entries(data.grade_distribution ?? {})) {
-        const g = normaliseGradeKey(k);
-        if (g) counts[g] = (counts[g] ?? 0) + (Number(v) || 0);
+        const g = normalizeGrade(k);
+        if (g && g !== 'RL') counts[g] = (counts[g] ?? 0) + (Number(v) || 0);
     }
     const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
     const rank = (g: string) => { const i = GRADE_ORDER.indexOf(g); return i === -1 ? GRADE_ORDER.length : i; };
@@ -52,13 +38,6 @@ function buildGradeRows(data: SubjectAnalytics): GradeRow[] {
         .sort(([a], [b]) => rank(a) - rank(b))
         .map(([grade, count]) => ({ grade, count, percentage: Math.round((count / total) * 10000) / 100 }));
 }
-
-// Theme-aware verdict colours; VERDICT_STYLES (shared) are fixed light-mode hexes.
-const VERDICT_THEME: Record<string, { bg: string; text: string; border: string }> = {
-    'Safe Pick': { bg: 'var(--success-bg)', text: 'var(--success)', border: 'var(--success)' },
-    'Moderate Pick': { bg: 'var(--warning-bg)', text: 'var(--warning)', border: 'var(--warning)' },
-    'Risky Pick': { bg: 'var(--danger-bg)', text: 'var(--danger)', border: 'var(--danger)' },
-};
 
 const RELATIVE_STYLES: Record<string, { bg: string; text: string; border: string }> = {
     Scoring: { bg: 'var(--success-bg)', text: 'var(--success)', border: 'var(--success)' },
@@ -259,8 +238,8 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                                     onClick={() => selectSuggestion(s)}
                                     className="w-full text-left px-3 py-2 text-sm mono transition-colors"
                                     style={{
-                                        color: 'var(--text-primary)',
-                                        backgroundColor: i === activeSuggestion ? 'var(--accent)' : 'transparent',
+                                        color: i === activeSuggestion ? 'var(--accent)' : 'var(--text-primary)',
+                                        backgroundColor: i === activeSuggestion ? 'var(--accent-light)' : 'transparent',
                                     }}
                                 >
                                     {s}
@@ -270,26 +249,19 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                     </ul>
                 )}
             </div>
-            <button type="submit" className="btn-accent px-5 text-sm">Look Up</button>
+            <button type="submit" className="btn-accent px-5 text-sm">Look up</button>
         </form>
     );
 
     if (!searched) {
         return (
-            <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-                <div className="text-center">
-                    <BrandHeading
-                        className="text-3xl sm:text-5xl tracking-tight font-black"
-                        style={{ fontFamily: 'var(--font-bungee), Bungee, sans-serif', color: 'var(--text-primary)' }}
-                    />
-                </div>
-                <div className="card p-6 sm:p-8 text-center">
-                    <h2 className="text-xl font-black" style={{ color: 'var(--text-primary)' }}>Subject Lookup</h2>
-                    <p className="text-sm mt-2 mb-4" style={{ color: 'var(--text-secondary)' }}>
-                        Enter a subject code to see how it has historically played out — grade distribution, pass rate, and whether you should take it.
-                    </p>
-                    <div className="flex justify-center">{searchBar}</div>
-                </div>
+            <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
+                <PageHeader
+                    center
+                    title="Subject analytics"
+                    description="Look up a subject code to see its grades, pass rate and difficulty before you take it."
+                />
+                <div className="flex justify-center">{searchBar}</div>
             </div>
         );
     }
@@ -387,13 +359,13 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
             style={{ color: 'var(--text-secondary)' }}
         >
             <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
-            Look Up Another Subject
+            Another subject
         </button>
     );
 
     if (filterEmpty || !data) {
         return (
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 {backButton}
                 <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono), monospace' }}>
                     {baseData.subject_code}
@@ -411,7 +383,7 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
         );
     }
 
-    const verdictStyle = VERDICT_THEME[data.verdict.label] || VERDICT_THEME['Moderate Pick'];
+    const verdict = verdictStyle(data.verdict.label);
     const gradeRows = buildGradeRows(data);
     const maxGradePct = Math.max(...gradeRows.map((g) => g.percentage), 1);
     const relative = data.relative_difficulty ?? null;
@@ -420,7 +392,7 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
     const showMostCommon = data.year_breakdown.some((y) => y.most_common_grade);
 
     return (
-        <div className={`max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-8 transition-opacity ${filterLoading ? 'opacity-60' : ''}`}>
+        <div className={`max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 transition-opacity ${filterLoading ? 'opacity-60' : ''}`}>
             {backButton}
 
             {/* Header */}
@@ -435,11 +407,11 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                     </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                    <div className="card p-4 sm:max-w-xs" style={{ backgroundColor: verdictStyle.bg, borderColor: `color-mix(in srgb, ${verdictStyle.border} 35%, transparent)` }}>
-                        <p className="badge inline-block mb-1.5" style={{ backgroundColor: verdictStyle.text, color: 'var(--surface)' }}>
+                    <div className="card p-4 sm:max-w-xs" style={{ backgroundColor: verdict.bg, borderColor: `color-mix(in srgb, ${verdict.text} 35%, transparent)` }}>
+                        <p className="badge inline-block mb-1.5" style={{ backgroundColor: verdict.text, color: 'var(--surface)' }}>
                             {data.verdict.label}
                         </p>
-                        <p className="text-sm" style={{ color: verdictStyle.text }}>{data.verdict.reason}</p>
+                        <p className="text-sm" style={{ color: verdict.text }}>{data.verdict.reason}</p>
                     </div>
                     {relative && relativeStyle && (
                         <div className="card p-4 sm:max-w-xs" style={{ backgroundColor: relativeStyle.bg, borderColor: `color-mix(in srgb, ${relativeStyle.border} 35%, transparent)` }}>
@@ -449,7 +421,7 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                                 <strong className="mono" style={{ color: relativeStyle.text }}>{formatDelta(relative.avg_delta_vs_cgpa)}</strong> grade points vs students&apos; own CGPA
                                 {' · '}<strong style={{ color: 'var(--text-primary)' }}>{relative.scored_above_own_cgpa_pct.toFixed(0)}%</strong> beat their CGPA here
                             </p>
-                            <p className="text-[11px] mt-1.5" style={{ color: 'var(--text-muted)' }}>
+                            <p className="text-xs mt-1.5" style={{ color: 'var(--text-muted)' }}>
                                 Based on {relative.sample_size.toLocaleString()} students
                             </p>
                         </div>
@@ -471,24 +443,24 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
             <div className="card p-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
                 Overall average across all subjects is <strong style={{ color: 'var(--text-primary)' }}>{formatGrade(data.comparison.overall_avg_marks_all_subjects, 2)}</strong>.
                 {' '}This subject sits{' '}
-                <strong style={{ color: data.comparison.difference_from_overall >= 0 ? 'var(--success, #2D6A4F)' : 'var(--danger)' }}>
+                <strong style={{ color: data.comparison.difference_from_overall >= 0 ? 'var(--success)' : 'var(--danger)' }}>
                     {data.comparison.difference_from_overall >= 0 ? 'above' : 'below'} average by {Math.abs(data.comparison.difference_from_overall).toFixed(2)}
                 </strong>{' '}
                 grade points, and spread (std dev) is <strong style={{ color: 'var(--text-primary)' }}>{data.std_dev}</strong>.
             </div>
 
             {/* Charts grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div className="card p-4">
                     <h3 className="font-bold text-sm mb-3" style={{ color: 'var(--text-primary)' }}>Grade Distribution</h3>
                     <ul className="space-y-2">
                         {gradeRows.map((g) => (
                             <li key={g.grade} className="flex items-center gap-3 text-sm">
-                                <span className="mono font-bold w-7 shrink-0" style={{ color: GRADE_COLORS[g.grade] || 'var(--text-primary)' }}>{g.grade}</span>
+                                <span className="mono font-bold w-7 shrink-0" style={{ color: gradeColor(g.grade) }}>{g.grade}</span>
                                 <div className="flex-1 h-5 rounded" style={{ backgroundColor: 'var(--background)' }}>
                                     <div
                                         className="h-full rounded"
-                                        style={{ width: `${Math.max((g.percentage / maxGradePct) * 100, 1.5)}%`, backgroundColor: GRADE_COLORS[g.grade] || 'var(--accent)' }}
+                                        style={{ width: `${Math.max((g.percentage / maxGradePct) * 100, 1.5)}%`, backgroundColor: gradeColor(g.grade) }}
                                     />
                                 </div>
                                 <span className="mono text-xs w-24 shrink-0 text-right" style={{ color: 'var(--text-secondary)' }}>
@@ -539,7 +511,7 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                                         <td className="py-2">{b.total_students}</td>
                                         <td className="py-2 font-semibold">{formatGrade(b.avg_marks, 2)}</td>
                                         <td className="py-2">
-                                            <span className="mono font-bold" style={{ color: GRADE_COLORS[b.most_common_grade] || 'var(--text-primary)' }}>{b.most_common_grade}</span>
+                                            <span className="mono font-bold" style={{ color: gradeColor(b.most_common_grade) }}>{b.most_common_grade}</span>
                                         </td>
                                         <td className="py-2">
                                             <div className="flex items-center gap-2">
@@ -579,7 +551,7 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                                         <td className="py-2">{y.total_students}</td>
                                         <td className="py-2 font-semibold">{formatGrade(y.avg_marks, 2)}</td>
                                         {showMostCommon && (
-                                            <td className="py-2 mono font-bold" style={{ color: GRADE_COLORS[y.most_common_grade ?? ''] || 'var(--text-primary)' }}>
+                                            <td className="py-2 mono font-bold" style={{ color: gradeColor(y.most_common_grade ?? '') }}>
                                                 {y.most_common_grade ?? '—'}
                                             </td>
                                         )}
@@ -642,12 +614,12 @@ export function SubjectAnalyticsClient({ initialCode }: { initialCode?: string }
                             {s.name ? (
                                 <>
                                     <p className="text-sm font-semibold mt-0.5 truncate" style={{ color: 'var(--text-primary)' }} title={s.name}>{s.name}</p>
-                                    <p className="mono text-[11px]" style={{ color: 'var(--text-muted)' }}>{s.roll_no}</p>
+                                    <p className="mono text-xs" style={{ color: 'var(--text-muted)' }}>{s.roll_no}</p>
                                 </>
                             ) : (
                                 <p className="mono text-sm font-semibold mt-0.5" style={{ color: 'var(--text-primary)' }}>{s.roll_no}</p>
                             )}
-                            <p className="text-xs mt-1" style={{ color: GRADE_COLORS[s.grade] || 'var(--text-secondary)' }}>
+                            <p className="text-xs mt-1" style={{ color: gradeColor(s.grade) }}>
                                 {s.grade} · {s.marks} GPA
                             </p>
                         </a>

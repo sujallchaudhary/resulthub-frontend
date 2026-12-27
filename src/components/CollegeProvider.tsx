@@ -10,18 +10,18 @@ export const COLLEGE_LABELS: Record<College, string> = {
   igdtuw: 'IGDTUW',
 };
 
-// Per-college accent color palettes
+// Per-college accent palettes. Light accents are dark enough for text and for white labels (4.5:1).
 const COLLEGE_THEMES: Record<College, { light: Record<string, string>; dark: Record<string, string> }> = {
   nsut: {
-    light: { '--accent': '#0EA5E9', '--accent-hover': '#0284C7', '--accent-light': '#E0F2FE', '--accent-light-border': '#BAE6FD' },
+    light: { '--accent': '#0369A1', '--accent-hover': '#075985', '--accent-light': '#E0F2FE', '--accent-light-border': '#BAE6FD' },
     dark:  { '--accent': '#38BDF8', '--accent-hover': '#0EA5E9', '--accent-light': '#082F49', '--accent-light-border': '#0C4A6E' },
   },
   dtu: {
-    light: { '--accent': '#6366F1', '--accent-hover': '#4F46E5', '--accent-light': '#EEF2FF', '--accent-light-border': '#C7D2FE' },
+    light: { '--accent': '#4F46E5', '--accent-hover': '#4338CA', '--accent-light': '#EEF2FF', '--accent-light-border': '#C7D2FE' },
     dark:  { '--accent': '#818CF8', '--accent-hover': '#6366F1', '--accent-light': '#1E1B4B', '--accent-light-border': '#312E81' },
   },
   igdtuw: {
-    light: { '--accent': '#10B981', '--accent-hover': '#059669', '--accent-light': '#ECFDF5', '--accent-light-border': '#A7F3D0' },
+    light: { '--accent': '#047857', '--accent-hover': '#065F46', '--accent-light': '#ECFDF5', '--accent-light-border': '#A7F3D0' },
     dark:  { '--accent': '#34D399', '--accent-hover': '#10B981', '--accent-light': '#022C22', '--accent-light-border': '#064E3B' },
   },
 };

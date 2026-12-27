@@ -183,7 +183,7 @@ export default function TwinClient({ initialRollNo, autoLoad = false }: TwinClie
                                     </div>
                                 </div>
                                 {isTopMatch && (
-                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--accent)', color: 'white' }}>
+                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}>
                                         #1
                                     </span>
                                 )}

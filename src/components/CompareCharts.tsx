@@ -15,29 +15,14 @@ import {
     Cell,
 } from 'recharts';
 import { Student } from '@/lib/data';
+import { CHART_AXIS, CHART_GRID, SERIES, TOOLTIP } from '@/lib/chartTheme';
 import { formatGrade } from '@/lib/utils';
 
 interface CompareChartsProps {
     students: Student[];
 }
 
-// A vibrant, accessible color palette for up to 10 students
-const CHART_COLORS = [
-    '#3b82f6', // blue-500
-    '#10b981', // emerald-500
-    '#f59e0b', // amber-500
-    '#ef4444', // red-500
-    '#8b5cf6', // violet-500
-    '#ec4899', // pink-500
-    '#06b6d4', // cyan-500
-    '#f97316', // orange-500
-    '#6366f1', // indigo-500
-    '#14b8a6', // teal-500
-];
-
 export function CompareCharts({ students }: CompareChartsProps) {
-    if (!students || students.length === 0) return null;
-
     // 1. Prepare Data for CGPA Comparison Bar Chart
     const cgpaData = useMemo(() => {
         return students.map((stu) => ({
@@ -99,40 +84,30 @@ export function CompareCharts({ students }: CompareChartsProps) {
         ];
     }, [students]);
 
-    const CustomTooltipStyle = {
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #E5E5E5',
-        borderRadius: '0.75rem',
-        color: '#1A1A1A',
-        padding: '12px',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-    };
+    if (students.length === 0) return null;
 
     return (
-        <div className="flex flex-col gap-8 w-full mt-8">
+        <div className="flex flex-col gap-5 w-full">
             {/* CGPA Bar Chart */}
-            <div className="card p-6">
-                <h3 className="text-xl font-bold mb-6 flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-                    <span className="w-1.5 h-6 rounded-full inline-block" style={{ backgroundColor: 'var(--accent)' }}></span>
-                    Overall CGPA Race
-                </h3>
+            <div className="card p-4 sm:p-6">
+                <h2 className="font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Overall CGPA</h2>
                 <div className="h-[350px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                             data={cgpaData}
                             margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
                         >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" vertical={false} opacity={0.8} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
                             <XAxis
                                 dataKey="name"
-                                stroke="#9B9B9B"
+                                stroke={CHART_AXIS}
                                 fontSize={13}
                                 tickLine={false}
                                 axisLine={false}
                                 dy={10}
                             />
                             <YAxis
-                                stroke="#9B9B9B"
+                                stroke={CHART_AXIS}
                                 fontSize={13}
                                 tickLine={false}
                                 axisLine={false}
@@ -141,20 +116,16 @@ export function CompareCharts({ students }: CompareChartsProps) {
                                 tickFormatter={(val) => formatGrade(val, 1)}
                             />
                             <Tooltip
-                                cursor={{ fill: 'rgba(232, 100, 26, 0.05)' }}
-                                contentStyle={CustomTooltipStyle}
+                                {...TOOLTIP}
                                 formatter={(value: any) => [`${formatGrade(Number(value), 2)} CGPA`, 'Score']}
-                                labelStyle={{ color: '#6B6B6B', marginBottom: '8px', fontWeight: 'bold' }}
                             />
                             <Bar
                                 dataKey="cgpa"
                                 radius={[6, 6, 0, 0]}
                                 barSize={40}
-                            // Fill color applied via Cell in a full mapping, or just dynamic fill prop
-                            // We use a little trick here to map colors based on index
                             >
                                 {cgpaData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                                    <Cell key={`cell-${index}`} fill={SERIES[index % SERIES.length]} />
                                 ))}
                             </Bar>
                         </BarChart>
@@ -163,28 +134,25 @@ export function CompareCharts({ students }: CompareChartsProps) {
             </div>
 
             {/* SGPA Trend Line Chart */}
-            <div className="card p-6">
-                <h3 className="text-xl font-bold mb-6 flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-                    <span className="w-1.5 h-6 rounded-full inline-block" style={{ backgroundColor: 'var(--success)' }}></span>
-                    Semester Performance Timeline
-                </h3>
+            <div className="card p-4 sm:p-6">
+                <h2 className="font-bold mb-4" style={{ color: 'var(--text-primary)' }}>SGPA by semester</h2>
                 <div className="h-[400px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart
                             data={trendData}
                             margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
                         >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" vertical={false} opacity={0.8} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
                             <XAxis
                                 dataKey="semester"
-                                stroke="#9B9B9B"
+                                stroke={CHART_AXIS}
                                 fontSize={13}
                                 tickLine={false}
                                 axisLine={false}
                                 dy={10}
                             />
                             <YAxis
-                                stroke="#9B9B9B"
+                                stroke={CHART_AXIS}
                                 fontSize={13}
                                 tickLine={false}
                                 axisLine={false}
@@ -193,13 +161,12 @@ export function CompareCharts({ students }: CompareChartsProps) {
                                 tickFormatter={(val) => formatGrade(val, 1)}
                             />
                             <Tooltip
-                                contentStyle={CustomTooltipStyle}
+                                {...TOOLTIP}
                                 formatter={(value: any, name: any) => {
                                     // Match roll number back to name for the tooltip
                                     const student = students.find(s => s.rollNo === String(name));
                                     return [`${formatGrade(Number(value), 2)} SGPA`, student ? student.name.split(' ')[0] : String(name)];
                                 }}
-                                labelStyle={{ color: '#6B6B6B', marginBottom: '8px', fontWeight: 'bold' }}
                             />
                             <Legend
                                 verticalAlign="bottom"
@@ -207,7 +174,7 @@ export function CompareCharts({ students }: CompareChartsProps) {
                                 wrapperStyle={{ paddingTop: '20px' }}
                                 formatter={(value, entry, index) => {
                                     const student = students.find(s => s.rollNo === value);
-                                    return <span style={{ color: '#1A1A1A', fontWeight: 500 }}>{student ? student.name.split(' ')[0] : value}</span>;
+                                    return <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{student ? student.name.split(' ')[0] : value}</span>;
                                 }}
                             />
 
@@ -216,9 +183,9 @@ export function CompareCharts({ students }: CompareChartsProps) {
                                     key={stu.rollNo}
                                     type="monotone"
                                     dataKey={stu.rollNo}
-                                    stroke={CHART_COLORS[index % CHART_COLORS.length]}
+                                    stroke={SERIES[index % SERIES.length]}
                                     strokeWidth={3}
-                                    dot={{ r: 4, fill: CHART_COLORS[index % CHART_COLORS.length], strokeWidth: 2, stroke: '#FFFFFF' }}
+                                    dot={{ r: 4, fill: SERIES[index % SERIES.length], strokeWidth: 2, stroke: 'var(--surface)' }}
                                     activeDot={{ r: 7, strokeWidth: 0 }}
                                     connectNulls={true}
                                     animationDuration={1500}

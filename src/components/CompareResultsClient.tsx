@@ -31,7 +31,7 @@ export function CompareResultsClient({ rolls }: { rolls: string[] }) {
     if (loading) {
         return (
             <div className="mt-8 animate-pulse space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {rolls.map((_, i) => (
                         <div key={i} className="card p-6 h-48" style={{ backgroundColor: 'var(--surface-elevated)' }} />
                     ))}
@@ -53,10 +53,10 @@ export function CompareResultsClient({ rolls }: { rolls: string[] }) {
     if (students.length === 0) return null;
 
     return (
-        <div className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {students.map((stu) => (
-                    <Link key={stu.rollNo} href={`/student/${stu.rollNo}`} className="card-hover p-6 block">
+                    <Link key={stu.rollNo} href={`/student/${stu.rollNo}`} className="card-hover p-4 sm:p-5 block">
                         <div className="flex justify-between items-start mb-4">
                             <div>
                                 <h3 className="text-xl font-bold truncate max-w-[200px]" style={{ color: 'var(--text-primary)' }} title={stu.name}>

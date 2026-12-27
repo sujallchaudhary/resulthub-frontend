@@ -19,6 +19,8 @@ export interface Score {
     grade: string;
     marks: number | string;   // API returns both numeric and string values
     semester?: number | string;
+    /** Subject credits; null/absent = unknown (older API or not in the catalog). 0 is a real value. */
+    credits?: number | null;
 }
 
 export interface Sgpa {

@@ -33,6 +33,7 @@ export const metadata: Metadata = {
 
 const dtuFeatures = [
   { href: '/result', title: 'DTU Results & Leaderboards', desc: 'Search any DTU student by name or roll number — full result with SGPA, grades, and batch rank.' },
+  { href: '/playground', title: 'DTU CGPA Playground', desc: 'See your DTU CGPA after dropping subjects or changing grades, and plan a target.' },
   { href: '/analytics', title: 'DTU Analytics Dashboard', desc: 'Branch-wise SGPA trends, topper lists, and performance breakdowns across DTU semesters.' },
   { href: '/subjects', title: 'DTU Subject Difficulty', desc: 'See which DTU subjects are toughest, based on real grade distributions and fail rates.' },
   { href: '/compare', title: 'Compare DTU Students', desc: 'Side-by-side SGPA comparison of DTU students across all semesters.' },
@@ -74,7 +75,7 @@ export default function ResultHubDtuPage() {
               'radial-gradient(ellipse 60% 50% at 50% 0%, var(--accent-light) 0%, transparent 70%)',
           }}
         />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 sm:pb-16 text-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16 text-center">
           <h1
             className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.08]"
             style={{
@@ -119,10 +120,10 @@ export default function ResultHubDtuPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {dtuFeatures.map((f) => (
             <Link key={f.href} href={f.href} className="card-hover p-5 flex flex-col gap-3 group">
-              <h3 className="font-semibold text-sm group-hover:underline" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="font-semibold group-hover:underline" style={{ color: 'var(--text-primary)' }}>
                 {f.title}
               </h3>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                 {f.desc}
               </p>
             </Link>

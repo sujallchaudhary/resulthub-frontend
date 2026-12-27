@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { type BattleData, type BattleSide, getBranchesByBatch } from "@/lib/data";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
+import { PageHeader } from '@/components/PageHeader';
+import { CHART_AXIS, CHART_GRID, SERIES, TOOLTIP } from '@/lib/chartTheme';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-    ResponsiveContainer, Cell, Legend,
+    ResponsiveContainer, Legend,
 } from "recharts";
 import { formatGrade } from "@/lib/utils";
 
@@ -78,13 +78,13 @@ function DistributionChart({ a, b }: { a: BattleSide; b: BattleSide }) {
         <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                 <BarChart data={chartData} margin={{ top: 20, right: 16, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                    <XAxis dataKey="range" stroke="#94a3b8" fontSize={12} />
-                    <YAxis stroke="#94a3b8" allowDecimals={false} />
-                    <Tooltip contentStyle={{ backgroundColor: "#1e293b", borderColor: "#334155", borderRadius: "8px", color: "#f1f5f9" }} cursor={{ fill: "#334155", opacity: 0.4 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
+                    <XAxis dataKey="range" stroke={CHART_AXIS} fontSize={12} />
+                    <YAxis stroke={CHART_AXIS} allowDecimals={false} />
+                    <Tooltip {...TOOLTIP} />
                     <Legend />
-                    <Bar dataKey={a.label} fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey={b.label} fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={a.label} fill={SERIES[0]} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey={b.label} fill={SERIES[1]} radius={[4, 4, 0, 0]} />
                 </BarChart>
             </ResponsiveContainer>
         </div>
@@ -102,18 +102,18 @@ function WinnerBanner({ a, b }: { a: BattleSide; b: BattleSide }) {
     const winner = aScore > bScore ? a.label : bScore > aScore ? b.label : null;
 
     return (
-        <div className="card p-6 text-center">
+        <div className="card p-4 sm:p-6 text-center">
             {winner ? (
                 <>
                     <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Winner</p>
-                    <p className="text-3xl font-black" style={{ color: "var(--success)" }}>🏆 {winner}</p>
+                    <p className="text-3xl font-black" style={{ color: "var(--success)" }}>{winner}</p>
                     <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
                         Wins {Math.max(aScore, bScore)} out of 3 key metrics
                     </p>
                 </>
             ) : (
                 <>
-                    <p className="text-3xl font-black" style={{ color: "var(--accent)" }}>🤝 It&apos;s a Tie!</p>
+                    <p className="text-3xl font-black" style={{ color: "var(--accent)" }}>It&apos;s a tie</p>
                     <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>Both sides are evenly matched</p>
                 </>
             )}
@@ -178,43 +178,21 @@ export default function BattleClient() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-8">
-            {/* Back link */}
-            <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 text-sm group"
-                style={{ color: 'var(--text-secondary)' }}
-            >
-                <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
-                Back to results
-            </Link>
-
-            {/* Header */}
-            <div>
-                <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
-                    Battle Arena
-                </h1>
-                <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-                    Compare two branches or graduation years head-to-head
-                </p>
-            </div>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+            <PageHeader title="Battle" description="Put two branches or two batches head to head." />
 
             {/* Controls */}
-            <div className="card p-6 space-y-5">
+            <div className="card p-4 sm:p-6 space-y-5">
                 {/* Type toggle */}
                 <div className="flex gap-2">
                     {(["branch", "year"] as const).map((t) => (
                         <button
                             key={t}
                             onClick={() => { setBattleType(t); setSideA(""); setSideB(""); setResult(null); setError(""); }}
-                            className="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200"
-                            style={{
-                                backgroundColor: battleType === t ? "var(--accent)" : "var(--card-bg)",
-                                color: battleType === t ? "#fff" : "var(--text-secondary)",
-                                border: `1px solid ${battleType === t ? "var(--accent)" : "var(--border)"}`,
-                            }}
+                            aria-pressed={battleType === t}
+                            className={`pill-toggle ${battleType === t ? "active" : ""}`}
                         >
-                            {t === "branch" ? "Branch Battle" : "Year Battle"}
+                            {t === "branch" ? "Branches" : "Batches"}
                         </button>
                     ))}
                 </div>
@@ -222,20 +200,19 @@ export default function BattleClient() {
                 {/* Selectors */}
                 <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-4 items-end">
                     <div>
-                        <label className="text-xs font-semibold uppercase tracking-wider block mb-1.5" style={{ color: "var(--text-muted)" }}>
-                            {battleType === "branch" ? "Branch A" : "Year A"}
-                        </label>
+                        <label className="block">
+                            <span className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>{battleType === "branch" ? "Branch A" : "Batch A"}</span>
                         <select
                             value={sideA}
                             onChange={(e) => setSideA(e.target.value)}
-                            className="w-full rounded-lg px-3 py-2.5 text-sm font-medium"
-                            style={{ backgroundColor: "var(--background)", color: "var(--text-primary)", border: "1px solid var(--border)" }}
+                            className="input"
                         >
                             <option value="">Select…</option>
                             {options.map((o) => (
                                 <option key={o} value={o}>{o}</option>
                             ))}
                         </select>
+                        </label>
                     </div>
 
                     <div className="hidden sm:flex items-center justify-center">
@@ -243,34 +220,28 @@ export default function BattleClient() {
                     </div>
 
                     <div>
-                        <label className="text-xs font-semibold uppercase tracking-wider block mb-1.5" style={{ color: "var(--text-muted)" }}>
-                            {battleType === "branch" ? "Branch B" : "Year B"}
-                        </label>
+                        <label className="block">
+                            <span className="block text-sm font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>{battleType === "branch" ? "Branch B" : "Batch B"}</span>
                         <select
                             value={sideB}
                             onChange={(e) => setSideB(e.target.value)}
-                            className="w-full rounded-lg px-3 py-2.5 text-sm font-medium"
-                            style={{ backgroundColor: "var(--background)", color: "var(--text-primary)", border: "1px solid var(--border)" }}
+                            className="input"
                         >
                             <option value="">Select…</option>
                             {options.map((o) => (
                                 <option key={o} value={o}>{o}</option>
                             ))}
                         </select>
+                        </label>
                     </div>
                 </div>
 
-                {error && <p className="text-sm font-medium" style={{ color: "var(--danger, #ef4444)" }}>{error}</p>}
+                {error && <p className="text-sm font-medium" style={{ color: "var(--danger)" }}>{error}</p>}
 
                 <button
                     onClick={handleBattle}
                     disabled={loading}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-200"
-                    style={{
-                        backgroundColor: loading ? "var(--border)" : "var(--accent)",
-                        color: "#fff",
-                        opacity: loading ? 0.7 : 1,
-                    }}
+                    className="btn-accent"
                 >
                     {loading ? "Loading…" : "Start Battle"}
                 </button>
@@ -282,14 +253,14 @@ export default function BattleClient() {
                     {/* VS header */}
                     <div className="grid grid-cols-3 items-center">
                         <div className="text-center">
-                            <p className="text-2xl font-black" style={{ color: "#3b82f6" }}>{result.a.label}</p>
+                            <p className="text-2xl font-black" style={{ color: SERIES[0] }}>{result.a.label}</p>
                             <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{result.a.totalStudents} students</p>
                         </div>
                         <div className="text-center">
                             <span className="text-3xl font-black" style={{ color: "var(--text-muted)" }}>VS</span>
                         </div>
                         <div className="text-center">
-                            <p className="text-2xl font-black" style={{ color: "#f59e0b" }}>{result.b.label}</p>
+                            <p className="text-2xl font-black" style={{ color: SERIES[1] }}>{result.b.label}</p>
                             <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{result.b.totalStudents} students</p>
                         </div>
                     </div>
@@ -298,7 +269,7 @@ export default function BattleClient() {
                     <WinnerBanner a={result.a} b={result.b} />
 
                     {/* Stat rows */}
-                    <div className="card p-6">
+                    <div className="card p-4 sm:p-6">
                         <p className="font-semibold mb-4" style={{ color: "var(--text-primary)" }}>Head-to-Head Stats</p>
                         <StatRow label="Avg CGPA" aVal={result.a.averageCGPA} bVal={result.b.averageCGPA} format="cgpa" />
                         <StatRow label="Highest CGPA" aVal={result.a.highestCGPA} bVal={result.b.highestCGPA} format="cgpa" />
@@ -308,7 +279,7 @@ export default function BattleClient() {
                     </div>
 
                     {/* Distribution chart */}
-                    <div className="card p-6">
+                    <div className="card p-4 sm:p-6">
                         <div className="mb-4">
                             <p className="font-semibold" style={{ color: "var(--text-primary)" }}>CGPA Distribution Comparison</p>
                             <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>Number of students per CGPA range</p>

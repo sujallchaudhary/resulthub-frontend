@@ -186,12 +186,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }),
           }}
         />
+        {/* Google AdSense, on public pages only */}
+        <PublicChrome>
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6490110997231926"
+            crossOrigin="anonymous"
+          />
+        </PublicChrome>
       </head>
       <body style={{ fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
         <ThemeProvider>
           <CollegeProvider isBot={isBot}>
           <PublicChrome><CollegePicker /></PublicChrome>
-          <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ backgroundColor: 'var(--background)' }}>
+          <div className="min-h-screen flex flex-col overflow-x-clip" style={{ backgroundColor: 'var(--background)' }}>
 
             {/* ── Navigation ── */}
             <PublicChrome><Navbar /></PublicChrome>
@@ -206,8 +214,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <footer className="border-t py-6" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
                   <FooterBrand />
-                  <div className="flex items-center gap-4 text-sm" style={{ color: 'var(--text-muted)' }}>
+                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm" style={{ color: 'var(--text-muted)' }}>
                     <Link href="/dtu" className="hover:underline">Result Hub DTU</Link>
+                    <Link href="/playground" className="hover:underline">Playground</Link>
                     <Link href="/analytics" className="hover:underline">Analytics</Link>
                     <Link href="/subjects" className="hover:underline">Subjects</Link>
                     <Link href="/wrapped" className="hover:underline">Wrapped</Link>

@@ -1,5 +1,8 @@
+/** Theme-aware colours for a subject verdict. */
 export const VERDICT_STYLES: Record<string, { bg: string; text: string }> = {
-    'Safe Pick': { bg: '#ECFDF5', text: '#2D6A4F' },
-    'Moderate Pick': { bg: '#FFFBEB', text: '#B45309' },
-    'Risky Pick': { bg: '#FEF2F2', text: '#DC2626' },
+    'Safe Pick': { bg: 'var(--success-bg)', text: 'var(--success)' },
+    'Moderate Pick': { bg: 'var(--warning-bg)', text: 'var(--warning)' },
+    'Risky Pick': { bg: 'var(--danger-bg)', text: 'var(--danger)' },
 };
+
+export const verdictStyle = (label: string) => VERDICT_STYLES[label] ?? VERDICT_STYLES['Moderate Pick'];

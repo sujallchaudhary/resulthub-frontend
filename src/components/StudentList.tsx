@@ -24,9 +24,11 @@ interface StudentListProps {
     initialStudents: Student[];
     initialTotal: number;
     initialTotalPages: number;
+    /** Last page `initialStudents` includes: above 1 when a previous visit is restored. */
+    initialPage: number;
+    onLoaded: (students: Student[], page: number) => void;
     batch: string;
     branch: string;
-    name: string;
     searchOverride?: { students: any[]; total: number; totalPages: number } | null;
 }
 
@@ -159,16 +161,17 @@ export default function StudentList({
     initialStudents,
     initialTotal,
     initialTotalPages,
+    initialPage,
+    onLoaded,
     batch,
     branch,
-    name,
     searchOverride,
 }: StudentListProps) {
     const { college } = useCollege();
     const [students, setStudents] = useState<Student[]>(initialStudents);
-    const [page, setPage] = useState(1);
+    const [page, setPage] = useState(initialPage);
     const [loading, setLoading] = useState(false);
-    const [hasMore, setHasMore] = useState(initialTotalPages > 1);
+    const [hasMore, setHasMore] = useState(initialTotalPages > initialPage);
     const [total, setTotal] = useState(initialTotal);
     const loaderRef = useRef<HTMLDivElement>(null);
 
@@ -181,10 +184,12 @@ export default function StudentList({
     // Reset when filters change
     useEffect(() => {
         setStudents(initialStudents);
-        setPage(1);
-        setHasMore(initialTotalPages > 1);
+        setPage(initialPage);
+        setHasMore(initialTotalPages > initialPage);
         setTotal(initialTotal);
-    }, [initialStudents, initialTotalPages, initialTotal, batch, branch, name]);
+    }, [initialStudents, initialTotalPages, initialTotal, initialPage, batch, branch]);
+
+    useEffect(() => { onLoaded(students, page); }, [students, page, onLoaded]);
 
     const loadMore = useCallback(async () => {
         if (loading || !hasMore) return;
@@ -197,9 +202,8 @@ export default function StudentList({
             params.append('page', nextPage.toString());
             if (batch && batch !== 'All') params.append('year', batch);
             if (branch && branch !== 'All') params.append('branch', branch);
-            if (name) params.append('name', name);
 
-            const endpoint = (batch === 'All' && branch === 'All' && !name) ? '/students' : '/filter';
+            const endpoint = (batch === 'All' && branch === 'All') ? '/students' : '/filter';
             const res = await fetch(`${getApiUrl(college)}${endpoint}?${params.toString()}`);
 
             if (!res.ok) throw new Error('Failed to fetch');
@@ -217,7 +221,7 @@ export default function StudentList({
         } finally {
             setLoading(false);
         }
-    }, [loading, hasMore, page, batch, branch, name, college]);
+    }, [loading, hasMore, page, batch, branch, college]);
 
     // Intersection observer for infinite scroll
     useEffect(() => {
@@ -355,7 +359,7 @@ export default function StudentList({
                 )}
                 {!displayHasMore && displayStudents.length > 0 && (
                     <p className="text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-                        You've reached the end
+                        End of the list
                     </p>
                 )}
             </div>

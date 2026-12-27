@@ -8,7 +8,7 @@ import { useCollege, College, COLLEGE_LABELS } from './CollegeProvider';
 
 /**
  * The brand mark links home, so "Home" isn't repeated. From md (768px) the bar shows as many
- * links as fit, in this order, and "More" holds the rest; at 1245px everything fits and "More"
+ * links as fit, in this order, and "More" holds the rest; at 1260px everything fits and "More"
  * goes. Below md everything is in the menu panel. `bar` and `more` switch at the same width,
  * measured with the widest brand mark (IGDTUW); re-measure if a label or its padding changes.
  */
@@ -17,15 +17,16 @@ const navLinks: NavLink[] = [
   { href: '/result', label: 'Results' },
   { href: '/profile', label: 'Profile' },
   { href: '/playground', label: 'Playground' },
-  { href: '/analytics', label: 'Analytics', bar: 'hidden min-[780px]:block', more: 'min-[780px]:hidden' },
-  { href: '/subjects', label: 'Subjects', bar: 'hidden min-[860px]:block', more: 'min-[860px]:hidden' },
-  { href: '/compare', label: 'Compare', bar: 'hidden min-[940px]:block', more: 'min-[940px]:hidden' },
-  { href: '/bulk', label: 'Bulk', bar: 'hidden min-[990px]:block', more: 'min-[990px]:hidden' },
-  { href: '/battle', label: 'Battle', bar: 'hidden min-[1040px]:block', more: 'min-[1040px]:hidden' },
-  { href: '/twin', label: 'Twin', bar: 'hidden min-[1090px]:block', more: 'min-[1090px]:hidden' },
-  { href: '/wrapped', label: 'Wrapped', bar: 'hidden min-[1170px]:block', more: 'min-[1170px]:hidden' },
-  { href: '/tools/cgpa-calculator', label: 'CGPA Calc', bar: 'hidden min-[1245px]:block', more: 'min-[1245px]:hidden' },
-  { href: '/about', label: 'About', bar: 'hidden min-[1245px]:block', more: 'min-[1245px]:hidden' },
+  { href: '/analytics', label: 'Analytics' },
+  { href: '/subjects', label: 'Subjects', bar: 'hidden min-[840px]:block', more: 'min-[840px]:hidden' },
+  { href: '/compare', label: 'Compare', bar: 'hidden min-[915px]:block', more: 'min-[915px]:hidden' },
+  { href: '/bulk', label: 'Bulk', bar: 'hidden min-[960px]:block', more: 'min-[960px]:hidden' },
+  { href: '/battle', label: 'Battle', bar: 'hidden min-[1010px]:block', more: 'min-[1010px]:hidden' },
+  { href: '/twin', label: 'Twin', bar: 'hidden min-[1055px]:block', more: 'min-[1055px]:hidden' },
+  { href: '/wrapped', label: 'Wrapped', bar: 'hidden min-[1130px]:block', more: 'min-[1130px]:hidden' },
+  { href: '/tools/cgpa-calculator', label: 'CGPA Calc', bar: 'hidden min-[1220px]:block', more: 'min-[1220px]:hidden' },
+  { href: '/guides', label: 'Guides', bar: 'hidden min-[1260px]:block', more: 'min-[1260px]:hidden' },
+  { href: '/about', label: 'About', bar: 'hidden min-[1260px]:block', more: 'min-[1260px]:hidden' },
 ];
 const moreLinks = navLinks.filter(l => l.more);
 
@@ -55,7 +56,7 @@ function MoreMenu({ pathname }: { pathname: string }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative min-[1245px]:hidden">
+    <div ref={ref} className="relative min-[1260px]:hidden">
       <button
         type="button"
         onClick={() => setOpenPath(open ? null : pathname)}
@@ -208,7 +209,7 @@ export function Navbar() {
         </Link>
 
         {/* Inline links (desktop) */}
-        <nav aria-label="Main" className="hidden md:flex items-center gap-0.5 min-w-0 ml-2">
+        <nav aria-label="Main" className="hidden md:flex items-center min-w-0 ml-2">
           {navLinks.map(link => {
             const active = isActive(pathname, link.href);
             return (

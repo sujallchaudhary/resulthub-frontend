@@ -1,17 +1,14 @@
-"use client";
+import { ProfileEntry } from '@/components/ProfileEntry';
+import { ToolGuide } from '@/components/content/ToolGuide';
+import { unlistedSeo } from '@/lib/seo';
 
-import { useRouter } from 'next/navigation';
-import { RollNoPrompt } from '@/components/RollNoPrompt';
+export const metadata = unlistedSeo('Your Profile', 'Open your NSUT, DTU or IGDTUW profile by name or roll number to see grades, ranks and SGPA for each semester.');
 
 export default function ProfilePage() {
-    const router = useRouter();
-
     return (
-        <RollNoPrompt
-            title="View Profile"
-            description="Enter your roll number to view your academic profile, grades, and rankings."
-            buttonLabel="Go"
-            onSubmit={(rollNo) => router.push(`/student/${rollNo}`)}
-        />
+        <>
+            <ProfileEntry />
+            <ToolGuide tool="profile" />
+        </>
     );
 }

@@ -1,6 +1,8 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
+import { collegeOfPath } from '@/lib/rollNo';
 
 export type College = 'nsut' | 'dtu' | 'igdtuw';
 
@@ -36,29 +38,34 @@ interface CollegeContextType {
 const CollegeContext = createContext<CollegeContextType | undefined>(undefined);
 
 export function CollegeProvider({ children, isBot = false }: { children: React.ReactNode; isBot?: boolean }) {
-  const [college, setCollegeState] = useState<College>('nsut');
+  const pathname = usePathname();
+  // A page about one student belongs to that student's college, whatever was chosen before.
+  // Worked out while rendering, so the server and search engines get the right one too.
+  const pathCollege = collegeOfPath(pathname);
+  const [college, setCollegeState] = useState<College>(pathCollege ?? 'nsut');
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    if (pathCollege) setCollegeState(pathCollege);
+  }
   const [hasChosen, setHasChosen] = useState(true);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
 
-    // Bots always get default college, never see picker
-    if (isBot) {
-      setCollegeState('nsut');
+    // The page's own student first, then ?college=dtu, then the visitor's last choice.
+    const query = new URLSearchParams(window.location.search).get('college') as College | null;
+    const named = collegeOfPath(window.location.pathname) ?? (query && ['nsut', 'dtu', 'igdtuw'].includes(query) ? query : null);
+    if (named) {
+      setCollegeState(named);
       setHasChosen(true);
+      localStorage.setItem('college', named);
       return;
     }
 
-    // Check URL query param first: ?college=nsut
-    const params = new URLSearchParams(window.location.search);
-    const queryCollege = params.get('college') as College | null;
-    if (queryCollege && ['nsut', 'dtu', 'igdtuw'].includes(queryCollege)) {
-      setCollegeState(queryCollege);
-      setHasChosen(true);
-      localStorage.setItem('college', queryCollege);
-      return;
-    }
+    // Bots have no saved choice and shouldn't see the picker.
+    if (isBot) return;
 
     const stored = localStorage.getItem('college') as College | null;
     if (stored && ['nsut', 'dtu', 'igdtuw'].includes(stored)) {
@@ -68,6 +75,11 @@ export function CollegeProvider({ children, isBot = false }: { children: React.R
       setHasChosen(false);
     }
   }, [isBot]);
+
+  // Remember the college after moving to another student's page.
+  useEffect(() => {
+    if (mounted && pathCollege) localStorage.setItem('college', pathCollege);
+  }, [mounted, pathCollege, pathname]);
 
   const setCollege = useCallback((c: College) => {
     setCollegeState(c);
@@ -89,7 +101,7 @@ export function CollegeProvider({ children, isBot = false }: { children: React.R
 
   if (!mounted) {
     return (
-      <CollegeContext.Provider value={{ college: 'nsut', setCollege, collegeLabel: 'NSUT', hasChosen: true }}>
+      <CollegeContext.Provider value={{ college, setCollege, collegeLabel: COLLEGE_LABELS[college], hasChosen: true }}>
         {children}
       </CollegeContext.Provider>
     );

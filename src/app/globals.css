@@ -406,7 +406,7 @@ details[open]::details-content {
 
 /* ── Nav link ────────────────────────────────────────────── */
 .rh-nav-link {
-  padding: 6px 8px;
+  padding: 6px 7px;
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 500;
@@ -496,4 +496,47 @@ details[open]::details-content {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Long-form text (policies, guides, tool notes) ──────── */
+.prose-rh {
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.prose-rh > * + * { margin-top: 1rem; }
+.prose-rh h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+.prose-rh > * + h2 { margin-top: 2.25rem; }
+.prose-rh h3 {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.prose-rh > * + h3 { margin-top: 1.5rem; }
+.prose-rh strong { color: var(--text-primary); }
+.prose-rh a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-rh ul { list-style: disc; padding-left: 1.25rem; }
+.prose-rh ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-rh li + li { margin-top: 0.4rem; }
+.prose-rh .formula {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background-color: var(--accent-light);
+  color: var(--text-primary);
+}
+.prose-rh .table-wrap { overflow-x: auto; }
+.prose-rh table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.prose-rh th,
+.prose-rh td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+.prose-rh th { color: var(--text-primary); font-weight: 600; }
+@media (max-width: 639px) {
+  .prose-rh th,
+  .prose-rh td { padding: 0.5rem 0.3rem; }
 }

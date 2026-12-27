@@ -33,11 +33,11 @@ const bungee = Bungee({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Result Hub DTU & NSUT — DTU, NSUT & Delhi Results, Analytics & Leaderboards',
-    template: '%s | Result Hub DTU & NSUT',
+    default: 'ResultHub: NSUT, DTU & IGDTUW Results',
+    template: '%s | ResultHub',
   },
   description:
-    'Result Hub (ResultHub) is the #1 student-built platform for DTU, NSUT & Delhi colleges. Check DTU & NSUT results, SGPA leaderboards, semester analytics, subject difficulty, compare students, academic twins, semester wrapped & more. Result Hub DTU · Result Hub NSUT · ResultHubDelhi.',
+    'Check NSUT, DTU and IGDTUW results by name or roll number, with SGPA, grades, ranks and CGPA planning tools.',
   keywords: [
     'result hub',
     'resulthub',
@@ -90,13 +90,11 @@ export const metadata: Metadata = {
   creator: 'ResultHubNSUT',
   publisher: 'ResultHubNSUT',
   metadataBase: new URL('https://www.resulthubnsut.com'),
-  alternates: {
-    canonical: 'https://www.resulthubnsut.com',
-  },
+  // No canonical or share URL here: pages would inherit them and claim to be the homepage.
+  // Each page sets its own through lib/seo.ts.
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://www.resulthubnsut.com',
     siteName: 'Result Hub — DTU, NSUT & Delhi Results',
     title: 'Result Hub DTU & NSUT — DTU, NSUT & Delhi Results & Analytics',
     description:
@@ -163,12 +161,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 { '@type': 'Person', name: 'Aryan Anand' },
                 { '@type': 'Person', name: 'Sujal Chaudhary' },
               ],
-              aggregateRating: {
-                '@type': 'AggregateRating',
-                ratingValue: '4.8',
-                ratingCount: '500',
-                bestRating: '5',
-              },
             }),
           }}
         />
@@ -216,10 +208,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <FooterBrand />
                   <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm" style={{ color: 'var(--text-muted)' }}>
                     <Link href="/dtu" className="hover:underline">Result Hub DTU</Link>
-                    <Link href="/playground" className="hover:underline">Playground</Link>
-                    <Link href="/analytics" className="hover:underline">Analytics</Link>
-                    <Link href="/subjects" className="hover:underline">Subjects</Link>
-                    <Link href="/wrapped" className="hover:underline">Wrapped</Link>
+                    <Link href="/guides" className="hover:underline">Guides</Link>
+                    <Link href="/about" className="hover:underline">About</Link>
+                    <Link href="/contact" className="hover:underline">Contact</Link>
+                    <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+                    <Link href="/terms" className="hover:underline">Terms</Link>
                   </div>
                 </div>
               </footer>

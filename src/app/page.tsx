@@ -1,14 +1,15 @@
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
 import { ArrowRight, FlaskConical, Trophy, UserRound } from 'lucide-react';
 import { HeroSearch } from '@/components/HeroSearch';
+import { GUIDES, GUIDE_SLUGS } from '@/lib/guides';
 
-export const metadata: Metadata = {
-  title: 'Result Hub DTU & NSUT — DTU, NSUT & Delhi Results, Analytics & Leaderboards',
-  description:
-    'Result Hub (ResultHub) is the #1 student-built platform for DTU, NSUT & Delhi colleges. Check DTU & NSUT results, SGPA leaderboards, semester analytics, subject difficulty, compare students, academic twins, semester wrapped & more. Result Hub DTU · Result Hub NSUT.',
-  alternates: { canonical: 'https://www.resulthubnsut.com' },
-};
+export const metadata = pageSeo({
+    title: 'Result Hub: NSUT & DTU Results, Ranks & CGPA Tools',
+    description: 'Check NSUT, DTU and IGDTUW results by name or roll number. See SGPA, grades and ranks, compare students, and plan your CGPA. Free and built by students.',
+    path: '/',
+    absoluteTitle: true,
+});
 
 const primary = [
   { href: '/result', icon: Trophy, title: 'Results & leaderboards', desc: 'Every student ranked by CGPA. Filter by batch and branch.' },
@@ -148,6 +149,17 @@ export default function LandingPage() {
             <Link href="/dtu" className="font-semibold underline underline-offset-2" style={{ color: 'var(--accent)' }}>Result Hub DTU</Link>.
           </p>
         </div>
+      </section>
+
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14">
+        <h2 className="text-xl sm:text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>Guides</h2>
+        <ul>
+          {GUIDE_SLUGS.map((slug) => (
+            <li key={slug} className="border-b" style={{ borderColor: 'var(--border)' }}>
+              <Link href={`/guides/${slug}`} className="block py-3 font-medium hover:underline" style={{ color: 'var(--text-primary)' }}>{GUIDES[slug].title}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ━━ FAQ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}

@@ -1,13 +1,18 @@
-import type { Metadata } from 'next';
+import { pageSeo } from '@/lib/seo';
+import { ToolGuide } from '@/components/content/ToolGuide';
 import { PlaygroundEntry } from '@/components/playground/PlaygroundEntry';
 
-export const metadata: Metadata = {
-    title: 'CGPA Playground — Subject Drop & Grade Simulator',
-    description:
-        'See how dropping one or two subjects or changing a grade moves your CGPA. A free what-if simulator for NSUT, DTU & IGDTUW students on Result Hub, with a goal planner for upcoming semesters.',
-    alternates: { canonical: 'https://www.resulthubnsut.com/playground' },
-};
+export const metadata = pageSeo({
+    title: 'CGPA Playground: Subject Drop Simulator',
+    description: 'See how dropping one or two subjects or changing a grade moves your CGPA, and find the SGPA you need for a target. For NSUT, DTU and IGDTUW.',
+    path: '/playground',
+});
 
 export default function PlaygroundPage() {
-    return <PlaygroundEntry />;
+    return (
+        <>
+            <PlaygroundEntry />
+            <ToolGuide tool="playground" />
+        </>
+    );
 }

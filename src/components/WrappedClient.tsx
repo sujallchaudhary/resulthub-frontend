@@ -6,6 +6,7 @@ import { ChevronRight, ChevronLeft, X, Loader2, Sparkles } from 'lucide-react';
 import { useCollege, COLLEGE_LABELS } from '@/components/CollegeProvider';
 import { formatGrade } from '@/lib/utils';
 import { RollNoPrompt } from '@/components/RollNoPrompt';
+import { PageHeader } from '@/components/PageHeader';
 
 // Percentiles count ties in the student's favour, so a topper gets 100.
 // "Better than 100%" reads wrong — phrase it as a "top X%" band instead.
@@ -265,7 +266,7 @@ function Slide6({ data }: { data: WrappedData }) {
                         style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
                         onClick={e => e.stopPropagation()}
                     >
-                        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] mb-2" style={{ color: 'var(--accent)' }}>
+                        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] mb-2" style={{ color: 'var(--accent)' }}>
                             <Sparkles size={12} /> Your semester, in a nutshell
                         </p>
                         <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-secondary)' }}>
@@ -289,7 +290,7 @@ function Slide6({ data }: { data: WrappedData }) {
                 <button
                     onClick={handleShare}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all mt-2"
-                    style={{ backgroundColor: 'var(--accent)', color: 'white' }}
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
                 >
                     {copied ? 'Copied! ✅' : 'Share your Wrapped'}
                 </button>
@@ -312,14 +313,10 @@ function SemesterPicker({ rollNo, onGenerate }: { rollNo: string; onGenerate: (s
 
     return (
         <div className="max-w-lg mx-auto px-4 py-16 space-y-8">
-            <div>
-                <h1 className="text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                    Semester Wrapped
-                </h1>
-                <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>
-                    Generating for <span className="mono font-semibold" style={{ color: 'var(--accent)' }}>{rollNo}</span>
-                </p>
-            </div>
+            <PageHeader
+                title="Semester Wrapped"
+                description={<>For <span className="mono font-semibold" style={{ color: 'var(--text-primary)' }}>{rollNo}</span></>}
+            />
 
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="card p-5">
@@ -332,7 +329,7 @@ function SemesterPicker({ rollNo, onGenerate }: { rollNo: string; onGenerate: (s
                                 onClick={() => setSemester(s)}
                                 className="w-10 h-10 rounded-lg text-sm font-bold border transition-all"
                                 style={semester === s
-                                    ? { backgroundColor: 'var(--accent)', color: 'white', border: '1px solid var(--accent)' }
+                                    ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)', border: '1px solid var(--accent)' }
                                     : { backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }
                                 }
                             >
@@ -345,8 +342,8 @@ function SemesterPicker({ rollNo, onGenerate }: { rollNo: string; onGenerate: (s
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all"
-                    style={{ backgroundColor: 'var(--accent)', opacity: loading ? 0.7 : 1 }}
+                    className="w-full h-12 rounded-xl font-bold flex items-center justify-center gap-2 transition-all"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)', opacity: loading ? 0.7 : 1 }}
                 >
                     {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
                     {loading ? 'Generating your Wrapped…' : 'Generate My Wrapped'}

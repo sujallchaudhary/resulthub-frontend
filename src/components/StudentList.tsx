@@ -355,7 +355,7 @@ export default function StudentList({
                 )}
                 {!displayHasMore && displayStudents.length > 0 && (
                     <p className="text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-                        You've reached the end
+                        End of the list
                     </p>
                 )}
             </div>

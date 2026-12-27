@@ -6,22 +6,30 @@ import { ThemeToggle } from './ThemeToggle';
 import { useState, useRef, useEffect } from 'react';
 import { useCollege, College, COLLEGE_LABELS } from './CollegeProvider';
 
-// The brand mark links home, so "Home" isn't repeated in the bar.
-// `inline` links sit in the desktop bar: tier 1 from lg (1024px), tier 2 from xl (1280px).
-// Below lg every link lives in the menu panel instead.
-const navLinks = [
-  { href: '/result', label: 'Results', tier: 1 },
-  { href: '/analytics', label: 'Analytics', tier: 1 },
-  { href: '/profile', label: 'Profile', tier: 1 },
-  { href: '/subjects', label: 'Subjects', tier: 1 },
-  { href: '/compare', label: 'Compare', tier: 1 },
-  { href: '/battle', label: 'Battle', tier: 1 },
-  { href: '/wrapped', label: 'Wrapped', tier: 2 },
-  { href: '/twin', label: 'Twin', tier: 2 },
-  { href: '/bulk', label: 'Bulk', tier: 2 },
-  { href: '/tools/cgpa-calculator', label: 'CGPA Calc', tier: 2 },
-  { href: '/about', label: 'About', tier: 2 },
+type NavLink = { href: string; label: string };
+
+// The brand mark links home, so "Home" isn't repeated. Main links sit in the desktop bar,
+// the rest under "More"; below lg (1024px) everything lives in the menu panel.
+const mainLinks: NavLink[] = [
+  { href: '/result', label: 'Results' },
+  { href: '/profile', label: 'Profile' },
+  { href: '/playground', label: 'Playground' },
+  { href: '/analytics', label: 'Analytics' },
+  { href: '/subjects', label: 'Subjects' },
+  { href: '/compare', label: 'Compare' },
 ];
+const moreLinks: NavLink[] = [
+  { href: '/bulk', label: 'Bulk lookup' },
+  { href: '/battle', label: 'Battle' },
+  { href: '/twin', label: 'Academic twin' },
+  { href: '/wrapped', label: 'Wrapped' },
+  { href: '/tools/cgpa-calculator', label: 'CGPA calculator' },
+  { href: '/about', label: 'About' },
+];
+
+const isActive = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(href + '/') || (href === '/profile' && pathname.startsWith('/student/'));
+const activeStyle = { color: 'var(--accent)', backgroundColor: 'var(--accent-light)', fontWeight: 600 };
 
 const collegeOptions: { id: College; color: string }[] = [
   { id: 'nsut', color: '#0EA5E9' },
@@ -29,16 +37,54 @@ const collegeOptions: { id: College; color: string }[] = [
   { id: 'igdtuw', color: '#10B981' },
 ];
 
-const barVisibility: Record<number, string> = {
-  1: 'hidden lg:inline-flex',
-  2: 'hidden xl:inline-flex',
-};
+function MoreMenu({ pathname }: { pathname: string }) {
+  // Open for a path, like the menu panel: navigating closes it.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const ref = useRef<HTMLDivElement>(null);
+  const hasActive = moreLinks.some(l => isActive(pathname, l.href));
 
-// The menu panel holds whatever the bar can't fit at the current width.
-const panelVisibility: Record<number, string> = {
-  1: 'lg:hidden',
-  2: 'xl:hidden',
-};
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpenPath(null); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenPath(null); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpenPath(open ? null : pathname)}
+        aria-expanded={open}
+        aria-controls="rh-more-menu"
+        className="rh-nav-link inline-flex items-center gap-1 cursor-pointer"
+        style={hasActive ? activeStyle : undefined}
+      >
+        More
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div id="rh-more-menu" className="absolute left-0 mt-2 w-48 p-1.5 rounded-xl border shadow-lg grid" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+          {moreLinks.map(l => {
+            const active = isActive(pathname, l.href);
+            return (
+              <Link key={l.href} href={l.href} aria-current={active ? 'page' : undefined} onClick={() => setOpenPath(null)}
+                className="px-3 py-2 rounded-lg text-sm font-medium hover:bg-[var(--background)]"
+                style={active ? activeStyle : { color: 'var(--text-secondary)' }}>
+                {l.label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function CollegeSwitch() {
   const { college, setCollege } = useCollege();
@@ -137,7 +183,6 @@ export function Navbar() {
     setMenuPath(typeof open === 'function' ? (open(menuOpen) ? pathname : null) : open ? pathname : null);
   const { college } = useCollege();
 
-  const isLinkActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -164,20 +209,21 @@ export function Navbar() {
 
         {/* Inline links (desktop) */}
         <nav aria-label="Main" className="hidden lg:flex items-center gap-0.5 min-w-0 ml-2">
-          {navLinks.map(link => {
-            const active = isLinkActive(link.href);
+          {mainLinks.map(link => {
+            const active = isActive(pathname, link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                className={`rh-nav-link whitespace-nowrap shrink-0 ${barVisibility[link.tier]}`}
-                style={active ? { color: 'var(--accent)', backgroundColor: 'var(--accent-light)', fontWeight: 600 } : undefined}
+                className="rh-nav-link whitespace-nowrap shrink-0"
+                style={active ? activeStyle : undefined}
               >
                 {link.label}
               </Link>
             );
           })}
+          <MoreMenu pathname={pathname} />
         </nav>
 
         {/* Right: college selector + theme toggle + menu */}
@@ -185,7 +231,7 @@ export function Navbar() {
           <CollegeSwitch />
           <ThemeToggle />
           <button
-            className="xl:hidden flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
+            className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
             onClick={() => setMenuOpen(o => !o)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
@@ -205,22 +251,22 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Menu panel — only the links the bar can't fit at this width */}
+      {/* Menu panel — every link, below lg */}
       {menuOpen && (
         <div
           id="rh-nav-panel"
-          className="xl:hidden border-t animate-in fade-in slide-in-from-top-1 duration-150"
+          className="lg:hidden border-t animate-in fade-in slide-in-from-top-1 duration-150"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
         >
           <nav aria-label="Main menu" className="max-w-7xl mx-auto px-3 sm:px-6 py-3 grid grid-cols-2 sm:grid-cols-3 gap-1">
-            {navLinks.map(link => {
-              const active = isLinkActive(link.href);
+            {[...mainLinks, ...moreLinks].map(link => {
+              const active = isActive(pathname, link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-[var(--background)] ${panelVisibility[link.tier]}`}
+                  className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-[var(--background)]`}
                   style={active
                     ? { color: 'var(--accent)', backgroundColor: 'var(--accent-light)', fontWeight: 600 }
                     : { color: 'var(--text-secondary)' }}

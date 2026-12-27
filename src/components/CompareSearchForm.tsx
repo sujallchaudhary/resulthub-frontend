@@ -61,26 +61,25 @@ export function CompareSearchForm() {
     };
 
     return (
-        <div className="card p-6 mb-8 max-w-2xl mx-auto">
-            <h2 className="text-lg font-bold mb-1" style={{ color: 'var(--text-primary)' }}>Compare Squad</h2>
-            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>Add roll numbers to compare performance head-on.</p>
-
-            <form onSubmit={handleAdd} className="relative w-full mb-4">
+        <div className="card p-4 sm:p-5">
+            <form onSubmit={handleAdd} className="flex gap-2 max-w-xl">
                 <input
                     type="text"
-                    placeholder="Roll Number (e.g. 2025UCA1915 or 2K22/EE/138)"
-                    className="input w-full"
+                    aria-label="Roll number to add"
+                    placeholder="Add a roll number, e.g. 2025UCA1915"
+                    className="input flex-1 min-w-0"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                 />
+                <button type="submit" className="btn-accent">Add</button>
             </form>
 
             {error && (
-                <p className="text-sm mb-4" style={{ color: 'var(--danger)' }}>{error}</p>
+                <p role="alert" className="text-sm mt-2" style={{ color: 'var(--danger)' }}>{error}</p>
             )}
 
             {rolls.length > 0 && (
-                <div className="flex flex-wrap gap-2 items-center">
+                <div className="flex flex-wrap gap-2 items-center mt-4">
                     <span className="text-sm mr-2" style={{ color: 'var(--text-muted)' }}>Comparing ({rolls.length}):</span>
                     {rolls.map(roll => (
                         <div 
@@ -91,6 +90,7 @@ export function CompareSearchForm() {
                             <span className="font-mono" style={{ color: 'var(--accent)' }}>{roll}</span>
                             <button
                                 onClick={() => removeRoll(roll)}
+                                aria-label={`Remove ${roll}`}
                                 className="transition-colors p-0.5 rounded-full"
                                 style={{ color: 'var(--text-muted)' }}
                             >

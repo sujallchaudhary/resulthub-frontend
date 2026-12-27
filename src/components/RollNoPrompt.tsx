@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { getSavedRollNo, saveRollNo, clearSavedRollNo } from './RollNoSaver';
-import { BrandHeading } from './BrandHeading';
+import { PageHeader } from './PageHeader';
 import { useCollege } from './CollegeProvider';
 import type { College } from './CollegeProvider';
 
@@ -87,13 +87,7 @@ export function RollNoPrompt({ title, description, buttonLabel, onSubmit, autoLo
     // Show saved-rollNo confirmation briefly before auto-redirect (only when autoLoad)
     if (savedRoll && !showForm && autoLoad) {
         return (
-            <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-                <div className="text-center">
-                    <BrandHeading
-                        className="text-3xl sm:text-5xl tracking-tight font-black"
-                        style={{ fontFamily: 'var(--font-bungee), Bungee, sans-serif', color: 'var(--text-primary)' }}
-                    />
-                </div>
+            <div className="max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
                 <div className="card p-6 sm:p-8 text-center">
                     <h2 className="text-xl font-black" style={{ color: 'var(--text-primary)' }}>
                         {title}
@@ -119,22 +113,9 @@ export function RollNoPrompt({ title, description, buttonLabel, onSubmit, autoLo
     }
 
     return (
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-            <div className="text-center">
-                <BrandHeading
-                    className="text-3xl sm:text-5xl tracking-tight font-black"
-                    style={{ fontFamily: 'var(--font-bungee), Bungee, sans-serif', color: 'var(--text-primary)' }}
-                />
-            </div>
-            <div className="card p-6 sm:p-8">
-                <div className="text-center mb-6">
-                    <h2 className="text-xl font-black" style={{ color: 'var(--text-primary)' }}>
-                        {title}
-                    </h2>
-                    <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>
-                        {description}
-                    </p>
-                </div>
+        <div className="max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
+            <PageHeader center title={title} description={description} />
+            <div className="card p-4 sm:p-6">
                 <form onSubmit={handleSubmit} className="flex gap-2">
                     <input
                         ref={inputRef}
@@ -142,24 +123,21 @@ export function RollNoPrompt({ title, description, buttonLabel, onSubmit, autoLo
                         value={rollNo}
                         onChange={(e) => { setRollNo(e.target.value.toUpperCase()); setError(''); }}
                         placeholder={college === 'dtu' ? 'e.g. 2K22/EE/138' : college === 'igdtuw' ? 'e.g. 01234567890' : 'e.g. 2024UEE4639'}
-                        className="flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none transition-colors mono text-center"
-                        style={{
-                            backgroundColor: 'var(--surface)',
-                            borderColor: error ? 'var(--danger)' : 'var(--border)',
-                            color: 'var(--text-primary)',
-                        }}
-                        onFocus={(e) => (e.currentTarget.style.borderColor = 'var(--accent)')}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = error ? 'var(--danger)' : 'var(--border)')}
+                        aria-label="Roll number"
+                        aria-invalid={Boolean(error)}
+                        className="input mono flex-1 min-w-0"
+                        style={{ height: 44, borderColor: error ? 'var(--danger)' : undefined }}
                     />
                     <button
                         type="submit"
                         className="btn-accent px-5"
+                        style={{ height: 44 }}
                     >
                         {buttonLabel}
                     </button>
                 </form>
                 {error && (
-                    <p className="text-xs mt-2 text-center" style={{ color: 'var(--danger)' }}>{error}</p>
+                    <p role="alert" className="text-sm mt-2" style={{ color: 'var(--danger)' }}>{error}</p>
                 )}
             </div>
         </div>

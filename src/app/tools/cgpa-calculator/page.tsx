@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Calculator, Plus, Trash2, RotateCcw, Award } from 'lucide-react';
 import { formatGrade } from '@/lib/utils';
+import { PageHeader } from '@/components/PageHeader';
 
 interface SemesterRow {
     id: string;
@@ -77,27 +78,15 @@ export default function CgpaCalculator() {
     }, [rows]);
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-4xl animate-in fade-in duration-500">
-            {/* Header */}
-            <div className="text-center mb-10">
-                <h1
-                    className="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight drop-shadow-sm"
-                    style={{ color: 'var(--text-primary)' }}
-                >
-                    CGPA Calculator
-                </h1>
-                <p className="text-lg max-w-2xl mx-auto font-medium" style={{ color: 'var(--text-muted)' }}>
-                    Calculate your Cumulative Grade Point Average securely right in your browser. Add your semesters below.
-                </p>
-            </div>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+            <PageHeader title="CGPA calculator" description="Add each semester's SGPA and credits. Everything stays in your browser." />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 {/* Calculator Form */}
                 <div
-                    className="lg:col-span-2 p-6 md:p-8 rounded-xl border relative overflow-hidden"
+                    className="lg:col-span-2 p-4 sm:p-6 rounded-xl border relative overflow-hidden"
                     style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                 >
-                    <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(to right, var(--accent), var(--accent-hover))' }}></div>
 
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Semester Details</h2>
@@ -244,9 +233,9 @@ export default function CgpaCalculator() {
                         {cgpa !== null && (
                             <div className="animate-in slide-in-from-bottom-2 fade-in duration-300 w-full">
                                 <p className="text-lg font-medium mb-2 flex items-center justify-center gap-2">
-                                    {cgpa >= 9 ? <span className="text-green-500 flex items-center gap-1"><Award className="w-5 h-5" /> Outstanding</span> :
+                                    {cgpa >= 9 ? <span style={{ color: 'var(--success)' }} className="flex items-center gap-1"><Award className="w-5 h-5" /> Outstanding</span> :
                                         cgpa >= 8 ? <span style={{ color: 'var(--accent)' }} className="flex items-center gap-1"><Award className="w-5 h-5" /> Excellent</span> :
-                                            cgpa >= 7 ? <span className="text-sky-500 flex items-center gap-1"><Award className="w-5 h-5" /> Good</span> :
+                                            cgpa >= 7 ? <span style={{ color: 'var(--accent)' }} className="flex items-center gap-1"><Award className="w-5 h-5" /> Good</span> :
                                                 <span style={{ color: 'var(--text-secondary)' }}>Keep it up!</span>}
                                 </p>
                                 <div

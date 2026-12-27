@@ -8,8 +8,8 @@ export function CompareGate() {
 
     return (
         <RollNoPrompt
-            title="Head-On Comparison"
-            description="Enter the first roll number to start comparing academics side-by-side."
+            title="Compare students"
+            description="Start with one roll number, then add up to nine more."
             buttonLabel="Compare"
             onSubmit={(rollNo) => router.push(`/compare?rolls=${rollNo}`)}
         />

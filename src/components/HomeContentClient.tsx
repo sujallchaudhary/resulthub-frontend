@@ -4,7 +4,6 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import HomeFilters from '@/components/HomeFilters';
 import StudentList from '@/components/StudentList';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
-import { PlaygroundIntroModal } from '@/components/PlaygroundIntroModal';
 
 interface HomeContentProps {
     batches: string[];
@@ -42,45 +41,59 @@ export default function HomeContent({
         totalPages: number;
     } | null>(null);
     const searchQueryRef = useRef('');
-    const prevCollegeRef = useRef<string | undefined>(undefined);
 
-    // Fetch filter options + students for the current college.
-    // Runs on mount and whenever college changes.
+    // Load filter options + students for the current college, on mount and on every college
+    // switch. The URL decides what to show (links arrive as ?batch=2022 or ?name=…); anything
+    // the college doesn't have falls back to its default.
     useEffect(() => {
-        const shouldReset = prevCollegeRef.current === undefined || prevCollegeRef.current !== college;
-        prevCollegeRef.current = college;
+        let stale = false;
         const base = getApiUrl(college);
+        const url = new URLSearchParams(window.location.search);
 
-        fetch(`${base}/filter/options`)
-            .then(r => r.ok ? r.json() : null)
-            .then(json => {
-                const newYears = json?.success && json.data?.years?.length ? json.data.years : serverBatches;
-                const newBranches = json?.success && json.data?.branches?.length ? json.data.branches : serverBranches;
-                setAvailableBatches(newYears);
-                setAvailableBranches(newBranches);
+        (async () => {
+            const optionsRes = await fetch(`${base}/filter/options`).catch(() => null);
+            const options = optionsRes?.ok ? (await optionsRes.json())?.data : null;
+            const years: string[] = options?.years?.length ? options.years : serverBatches;
+            const allBranches: string[] = options?.branches?.length ? options.branches : serverBranches;
 
-                if (!shouldReset) return null;
+            const name = url.get('name')?.trim() ?? '';
+            const urlBatch = url.get('batch') ?? '';
+            const nextBatch = urlBatch === 'All' || years.includes(urlBatch)
+                ? urlBatch
+                : name ? 'All' : years.includes('2024') ? '2024' : years[0] || 'All';
+            const nextBranch = (url.get('branch') ?? '').split(',').filter((b) => allBranches.includes(b)).join(',') || 'All';
 
-                const defaultBatch = newYears.includes('2024') ? '2024' : newYears[0] || 'All';
-                setBatch(defaultBatch);
-                setBranch('All');
-                setSearchOverride(null);
-                searchQueryRef.current = '';
-
+            const load = async (query?: string) => {
                 const params = new URLSearchParams({ page: '1' });
-                if (defaultBatch !== 'All') params.append('year', defaultBatch);
-                const endpoint = defaultBatch === 'All' ? '/students' : '/filter';
-                return fetch(`${base}${endpoint}?${params.toString()}`);
-            })
-            .then(r => r?.ok ? r.json() : null)
-            .then(json => {
-                if (json?.success) {
-                    setStudents(json.data);
-                    setTotal(json.pagination?.total || json.data.length);
-                    setTotalPages(json.pagination?.totalPages || 1);
-                }
-            })
-            .catch(e => console.error('Failed to load college data:', e));
+                if (nextBatch !== 'All') params.append('year', nextBatch);
+                if (nextBranch !== 'All') params.append('branch', nextBranch);
+                if (query) params.append('query', query);
+                const endpoint = nextBatch === 'All' && nextBranch === 'All' && !query ? '/students' : '/filter';
+                const res = await fetch(`${base}${endpoint}?${params.toString()}`);
+                const json = res.ok ? await res.json() : null;
+                return json?.success ? json : null;
+            };
+            const [list, found] = await Promise.all([load(), name ? load(name) : null]);
+            if (stale) return;
+
+            setAvailableBatches(years);
+            setAvailableBranches(allBranches);
+            setBatch(nextBatch);
+            setBranch(nextBranch);
+            searchQueryRef.current = name;
+            if (list) {
+                setStudents(list.data);
+                setTotal(list.pagination?.total || list.data.length);
+                setTotalPages(list.pagination?.totalPages || 1);
+            }
+            setSearchOverride(found && {
+                students: found.data,
+                total: found.pagination?.total || found.data.length,
+                totalPages: found.pagination?.totalPages || 1,
+            });
+        })().catch(e => console.error('Failed to load college data:', e));
+
+        return () => { stale = true; };
     }, [college, serverBatches, serverBranches]);
 
     const fetchStudents = useCallback(async (b: string, br: string, query?: string) => {
@@ -122,6 +135,7 @@ export default function HomeContent({
         params.set('batch', b);
         params.set('branch', br);
         params.set('page', '1');
+        if (searchQueryRef.current) params.set('name', searchQueryRef.current);
         window.history.replaceState(null, '', `/result?${params.toString()}`);
     }, []);
 
@@ -149,14 +163,12 @@ export default function HomeContent({
     }, []);
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-            <PlaygroundIntroModal />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
             <HomeFilters
                 batches={availableBatches}
                 branches={availableBranches}
                 currentBatch={batch}
                 currentBranch={branch}
-                total={searchOverride ? searchOverride.total : total}
                 onSearchResults={handleSearchResults}
                 onBatchChange={handleBatchChange}
                 onBranchChange={handleBranchChange}

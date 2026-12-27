@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { fetchSubjectAnalytics, SubjectAnalytics } from '@/lib/data';
 import { useCollege } from '@/components/CollegeProvider';
 import { formatGrade } from '@/lib/utils';
-import { VERDICT_STYLES } from '@/lib/subjectVerdict';
+import { verdictStyle } from '@/lib/subjectVerdict';
 
 // Module-level so the preview is reused across every hover in the session, not just per-component.
 const previewCache = new Map<string, SubjectAnalytics | null>();
@@ -97,8 +97,8 @@ export function SubjectHoverLink({ code, className, style }: { code: string; cla
                             <div className="flex items-center justify-between gap-2">
                                 <span className="mono font-bold" style={{ color: 'var(--text-primary)' }}>{preview.subject_code}</span>
                                 <span
-                                    className="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0"
-                                    style={{ backgroundColor: (VERDICT_STYLES[preview.verdict.label] || VERDICT_STYLES['Moderate Pick']).text, color: '#fff' }}
+                                    className="px-1.5 py-0.5 rounded text-xs font-semibold shrink-0"
+                                    style={{ backgroundColor: verdictStyle(preview.verdict.label).bg, color: verdictStyle(preview.verdict.label).text }}
                                 >
                                     {preview.verdict.label}
                                 </span>

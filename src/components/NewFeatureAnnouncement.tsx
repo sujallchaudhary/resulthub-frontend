@@ -7,8 +7,8 @@ import { Sparkles, X } from 'lucide-react';
 
 // Shown at most MAX_SHOWS times (once per visit), and never again once the
 // user opens the feature or we've hit the cap.
-const COUNT_KEY = 'rh_bulk_announce_count';
-const SESSION_KEY = 'rh_bulk_announce_session';
+const COUNT_KEY = 'rh_playground_announce_count';
+const SESSION_KEY = 'rh_playground_announce_session';
 const MAX_SHOWS = 3;
 
 function markDone() {
@@ -22,6 +22,7 @@ function markDone() {
 export function NewFeatureAnnouncement() {
     const pathname = usePathname();
     const [visible, setVisible] = useState(false);
+    const onPlayground = pathname === '/playground' || pathname.startsWith('/playground/');
 
     useEffect(() => {
         try {
@@ -42,14 +43,14 @@ export function NewFeatureAnnouncement() {
     // check below hides it instantly; the deferred setState keeps it hidden
     // after they navigate elsewhere.
     useEffect(() => {
-        if (pathname === '/bulk') {
+        if (onPlayground) {
             markDone();
             const timer = setTimeout(() => setVisible(false), 0);
             return () => clearTimeout(timer);
         }
-    }, [pathname]);
+    }, [onPlayground]);
 
-    if (!visible || pathname === '/bulk') return null;
+    if (!visible || onPlayground) return null;
 
     return (
         <div
@@ -67,17 +68,17 @@ export function NewFeatureAnnouncement() {
             <div className="flex items-center gap-2 mb-1.5">
                 <Sparkles size={15} style={{ color: 'var(--accent)' }} />
                 <span className="badge badge-accent">New</span>
-                <span className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>Bulk Lookup</span>
+                <span className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>CGPA Playground</span>
             </div>
-            <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>
-                Paste a whole list of names or roll numbers — even a messy one — and find everyone&apos;s results at once.
+            <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>
+See your CGPA after dropping subjects or changing grades.
             </p>
             <Link
-                href="/bulk"
+                href="/playground"
                 onClick={markDone}
-                className="btn-accent inline-flex items-center text-xs px-3 py-1.5"
+                className="btn-accent"
             >
-                Try it →
+                Open Playground
             </Link>
         </div>
     );

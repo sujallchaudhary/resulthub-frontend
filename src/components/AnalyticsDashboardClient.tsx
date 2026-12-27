@@ -9,6 +9,7 @@ import {
     TopPerformersByBranchChart,
 } from "@/components/AnalyticsCharts";
 import { useCollege } from "@/components/CollegeProvider";
+import { PageHeader } from "@/components/PageHeader";
 import { fetchStats } from "@/lib/data";
 import { formatGrade } from "@/lib/utils";
 
@@ -63,7 +64,7 @@ function KpiCard({ label, value, sub }: { label: string; value: string; sub?: st
 
 function ChartCard({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
     return (
-        <div className="card p-6">
+        <div className="card p-4 sm:p-5">
             <div className="mb-4">
                 <p className="font-semibold" style={{ color: "var(--text-primary)" }}>{title}</p>
                 {sub && <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{sub}</p>}
@@ -131,18 +132,18 @@ export default function AnalyticsDashboardClient() {
 
     // CGPA histogram from cgpaDistribution array
     const histogramColors: Record<string, string> = {
-        "0-4": "#EF4444",
-        "4-5": "#F97316",
-        "5-6": "#F59E0B",
-        "6-7": "#EAB308",
-        "7-8": "#84CC16",
-        "8-9": "#22C55E",
-        "9-10": "#16A34A",
+        "0-4": "var(--grade-fail)",
+        "4-5": "var(--grade-low)",
+        "5-6": "var(--grade-mid)",
+        "6-7": "var(--grade-fair)",
+        "7-8": "var(--grade-good)",
+        "8-9": "var(--grade-high)",
+        "9-10": "var(--grade-top)",
     };
     const histogramData = (cgpaDistribution || []).map((d) => ({
         range: d.range.replace("-", "–"),
         count: d.count,
-        color: histogramColors[d.range] || "#3b82f6",
+        color: histogramColors[d.range] || "var(--accent)",
     }));
 
     // Yearly trend from all years
@@ -154,29 +155,16 @@ export default function AnalyticsDashboardClient() {
         }));
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-            {/* Page heading */}
-            <div>
-                <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
-                    University Analytics
-                </h1>
-                <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-                    Performance metrics, grade distributions, and department comparisons across all batches
-                </p>
-            </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+            <PageHeader title="Analytics" description="CGPA spread, grades and department comparisons for each batch." />
 
-            {/* Year Tabs */}
-            <div className="flex gap-2 flex-wrap">
-                {years.map((year) => (
+            <div className="flex gap-2 flex-wrap" role="group" aria-label="Batch">
+                {[...years].reverse().map((year) => (
                     <button
                         key={year}
                         onClick={() => setSelectedYear(year)}
-                        className="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200"
-                        style={{
-                            backgroundColor: selectedYear === year ? "var(--accent)" : "var(--card-bg)",
-                            color: selectedYear === year ? "#fff" : "var(--text-secondary)",
-                            border: `1px solid ${selectedYear === year ? "var(--accent)" : "var(--border)"}`,
-                        }}
+                        aria-pressed={selectedYear === year}
+                        className={`pill-toggle ${selectedYear === year ? "active" : ""}`}
                     >
                         Batch {year}
                     </button>
@@ -196,7 +184,7 @@ export default function AnalyticsDashboardClient() {
             </div>
 
             {/* Two charts side by side */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <ChartCard title="CGPA Distribution" sub="Number of students per CGPA range">
                     <HistogramChart data={histogramData} />
                 </ChartCard>
@@ -208,7 +196,7 @@ export default function AnalyticsDashboardClient() {
             {/* Department bar chart */}
             {deptBarData.length > 0 && (
                 <ChartCard
-                    title={`Department Performance — ${selectedYear}`}
+                    title={`Departments, batch ${selectedYear}`}
                     sub="Average and highest CGPA by department (sorted by avg CGPA)"
                 >
                     <DeptBarChart data={deptBarData} />
@@ -216,9 +204,9 @@ export default function AnalyticsDashboardClient() {
             )}
 
             {/* Top performers by branch + Grade distribution side by side */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {topPerformersByBranch && topPerformersByBranch.length > 0 && (
-                    <ChartCard title={`Top Performers by Branch — ${selectedYear}`} sub="Students with CGPA ≥ 8.50 per department">
+                    <ChartCard title={`Top performers by branch, batch ${selectedYear}`} sub="Students with CGPA ≥ 8.50 per department">
                         <TopPerformersByBranchChart data={topPerformersByBranch} />
                     </ChartCard>
                 )}
@@ -237,12 +225,13 @@ export default function AnalyticsDashboardClient() {
                         style={{ borderColor: "var(--border)", backgroundColor: "var(--background)" }}
                     >
                         <p className="font-semibold" style={{ color: "var(--text-primary)" }}>
-                            🏆 Top 10 Students — Batch {selectedYear}
+                            Top 10, batch {selectedYear}
                         </p>
                         <Link href={`/result?batch=${encodeURIComponent(selectedYear)}`} className="text-xs font-medium whitespace-nowrap" style={{ color: "var(--accent)" }}>
                             View full rankings →
                         </Link>
                     </div>
+                    <div className="overflow-x-auto">
                     <table className="w-full data-table">
                         <thead>
                             <tr>
@@ -284,6 +273,7 @@ export default function AnalyticsDashboardClient() {
                             })}
                         </tbody>
                     </table>
+                    </div>
                 </div>
             )}
 
@@ -295,7 +285,7 @@ export default function AnalyticsDashboardClient() {
                         style={{ borderColor: "var(--border)", backgroundColor: "var(--background)" }}
                     >
                         <p className="font-semibold" style={{ color: "var(--text-primary)" }}>
-                            Department Breakdown — {selectedYear}
+                            Department breakdown, batch {selectedYear}
                         </p>
                     </div>
                     <div className="overflow-x-auto">

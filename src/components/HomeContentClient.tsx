@@ -1,9 +1,27 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import HomeFilters from '@/components/HomeFilters';
 import StudentList from '@/components/StudentList';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
+import { newResultsId, resultsToRestore, saveResults, tagResultsEntry, type ResultsPage } from '@/lib/resultsMemory';
+
+async function fetchPage(base: string, batch: string, branch: string, query?: string): Promise<ResultsPage | null> {
+    const params = new URLSearchParams({ page: '1' });
+    if (batch !== 'All') params.append('year', batch);
+    if (branch !== 'All') params.append('branch', branch);
+    if (query) params.append('query', query);
+    const endpoint = batch === 'All' && branch === 'All' && !query ? '/students' : '/filter';
+    const res = await fetch(`${base}${endpoint}?${params.toString()}`);
+    const json = res.ok ? await res.json() : null;
+    if (!json?.success) return null;
+    return {
+        students: json.data,
+        total: json.pagination?.total || json.data.length,
+        totalPages: json.pagination?.totalPages || 1,
+    };
+}
 
 interface HomeContentProps {
     batches: string[];
@@ -13,7 +31,6 @@ interface HomeContentProps {
     initialStudents: any[];
     initialTotal: number;
     initialTotalPages: number;
-    currentName: string;
 }
 
 export default function HomeContent({
@@ -24,35 +41,56 @@ export default function HomeContent({
     initialStudents,
     initialTotal,
     initialTotalPages,
-    currentName,
 }: HomeContentProps) {
     const { college } = useCollege();
 
-    const [batch, setBatch] = useState(serverBatch);
-    const [branch, setBranch] = useState(serverBranch);
-    const [students, setStudents] = useState(initialStudents);
-    const [total, setTotal] = useState(initialTotal);
-    const [totalPages, setTotalPages] = useState(initialTotalPages);
-    const [availableBatches, setAvailableBatches] = useState(serverBatches);
-    const [availableBranches, setAvailableBranches] = useState(serverBranches);
-    const [searchOverride, setSearchOverride] = useState<{
-        students: any[];
-        total: number;
-        totalPages: number;
-    } | null>(null);
-    const searchQueryRef = useRef('');
+    // Set when this is a step back from another page: show what was there, load nothing.
+    const [restored] = useState(resultsToRestore);
+    const [entryId] = useState(() => restored?.id ?? newResultsId());
+
+    const [batch, setBatch] = useState(restored?.batch ?? serverBatch);
+    const [branch, setBranch] = useState(restored?.branch ?? serverBranch);
+    const [list, setList] = useState<ResultsPage & { page: number }>(() => restored
+        ? { ...restored.list, page: restored.page }
+        : { students: initialStudents, total: initialTotal, totalPages: initialTotalPages, page: 1 });
+    const [availableBatches, setAvailableBatches] = useState(restored?.batches ?? serverBatches);
+    const [availableBranches, setAvailableBranches] = useState(restored?.branches ?? serverBranches);
+    const [searchOverride, setSearchOverride] = useState<ResultsPage | null>(restored?.search ?? null);
+    const searchQueryRef = useRef(restored?.query ?? '');
+    const loadedCollegeRef = useRef(restored?.college ?? null);
+    const requestRef = useRef(0);
+    // What's on screen doesn't match the filters yet, so it isn't worth remembering.
+    const pendingRef = useRef(false);
+
+    const load = useCallback(async (b: string, br: string, query: string) => {
+        const id = ++requestRef.current;
+        pendingRef.current = true;
+        try {
+            const base = getApiUrl(college);
+            const [all, found] = await Promise.all([fetchPage(base, b, br), query ? fetchPage(base, b, br, query) : null]);
+            if (id !== requestRef.current) return;
+            if (all) setList({ ...all, page: 1 });
+            setSearchOverride(found);
+            pendingRef.current = !all;
+        } catch (e) {
+            console.error('Failed to fetch students:', e);
+        }
+    }, [college]);
 
     // Load filter options + students for the current college, on mount and on every college
     // switch. The URL decides what to show (links arrive as ?batch=2022 or ?name=…); anything
     // the college doesn't have falls back to its default.
     useEffect(() => {
+        if (loadedCollegeRef.current === college) return;
+        loadedCollegeRef.current = null;
+        pendingRef.current = true;
         let stale = false;
-        const base = getApiUrl(college);
         const url = new URLSearchParams(window.location.search);
 
         (async () => {
-            const optionsRes = await fetch(`${base}/filter/options`).catch(() => null);
+            const optionsRes = await fetch(`${getApiUrl(college)}/filter/options`).catch(() => null);
             const options = optionsRes?.ok ? (await optionsRes.json())?.data : null;
+            if (stale) return;
             const years: string[] = options?.years?.length ? options.years : serverBatches;
             const allBranches: string[] = options?.branches?.length ? options.branches : serverBranches;
 
@@ -63,72 +101,62 @@ export default function HomeContent({
                 : name ? 'All' : years.includes('2024') ? '2024' : years[0] || 'All';
             const nextBranch = (url.get('branch') ?? '').split(',').filter((b) => allBranches.includes(b)).join(',') || 'All';
 
-            const load = async (query?: string) => {
-                const params = new URLSearchParams({ page: '1' });
-                if (nextBatch !== 'All') params.append('year', nextBatch);
-                if (nextBranch !== 'All') params.append('branch', nextBranch);
-                if (query) params.append('query', query);
-                const endpoint = nextBatch === 'All' && nextBranch === 'All' && !query ? '/students' : '/filter';
-                const res = await fetch(`${base}${endpoint}?${params.toString()}`);
-                const json = res.ok ? await res.json() : null;
-                return json?.success ? json : null;
-            };
-            const [list, found] = await Promise.all([load(), name ? load(name) : null]);
+            searchQueryRef.current = name;
+            await load(nextBatch, nextBranch, name);
             if (stale) return;
-
             setAvailableBatches(years);
             setAvailableBranches(allBranches);
             setBatch(nextBatch);
             setBranch(nextBranch);
-            searchQueryRef.current = name;
-            if (list) {
-                setStudents(list.data);
-                setTotal(list.pagination?.total || list.data.length);
-                setTotalPages(list.pagination?.totalPages || 1);
-            }
-            setSearchOverride(found && {
-                students: found.data,
-                total: found.pagination?.total || found.data.length,
-                totalPages: found.pagination?.totalPages || 1,
-            });
         })().catch(e => console.error('Failed to load college data:', e));
 
         return () => { stale = true; };
-    }, [college, serverBatches, serverBranches]);
+    }, [college, serverBatches, serverBranches, load]);
 
-    const fetchStudents = useCallback(async (b: string, br: string, query?: string) => {
-        try {
-            const base = getApiUrl(college);
-            const params = new URLSearchParams();
-            params.append('page', '1');
-            if (b && b !== 'All') params.append('year', b);
-            if (br && br !== 'All') params.append('branch', br);
-            if (query) params.append('query', query);
+    // Remember the page when leaving it. Scroll is tracked as it happens: by the time this
+    // unmounts, the next page may already have changed it.
+    const searchParams = useSearchParams();
+    const urlRef = useRef('');
+    useEffect(() => {
+        if (window.location.pathname !== '/result') return;
+        urlRef.current = window.location.pathname + window.location.search;
+        tagResultsEntry(entryId); // changing the URL drops the tag
+    }, [searchParams, entryId]);
+    const scrollRef = useRef(restored?.scrollY ?? 0);
+    const loadedRef = useRef({ students: list.students, page: list.page });
+    const latestRef = useRef({ college, batch, branch, availableBatches, availableBranches, list, searchOverride });
+    useEffect(() => {
+        latestRef.current = { college, batch, branch, availableBatches, availableBranches, list, searchOverride };
+    });
+    const handleLoaded = useCallback((students: ResultsPage['students'], page: number) => {
+        loadedRef.current = { students, page };
+    }, []);
 
-            const endpoint = (b === 'All' && br === 'All' && !query) ? '/students' : '/filter';
-            const res = await fetch(`${base}${endpoint}?${params.toString()}`);
-            if (!res.ok) throw new Error('Failed to fetch');
-
-            const json = await res.json();
-            if (json.success) {
-                if (query) {
-                    // Search results go into the override
-                    setSearchOverride({
-                        students: json.data,
-                        total: json.pagination?.total || json.data.length,
-                        totalPages: json.pagination?.totalPages || 1,
-                    });
-                } else {
-                    setStudents(json.data);
-                    setTotal(json.pagination?.total || json.data.length);
-                    setTotalPages(json.pagination?.totalPages || 1);
-                    setSearchOverride(null);
-                }
-            }
-        } catch (e) {
-            console.error('Failed to fetch students:', e);
-        }
-    }, [college]);
+    useLayoutEffect(() => {
+        if (restored) window.scrollTo({ top: restored.scrollY, behavior: 'instant' });
+        const onScroll = () => {
+            if (window.location.pathname === '/result') scrollRef.current = window.scrollY;
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            const now = latestRef.current;
+            saveResults(pendingRef.current ? null : {
+                id: entryId,
+                url: urlRef.current,
+                college: now.college,
+                batch: now.batch,
+                branch: now.branch,
+                batches: now.availableBatches,
+                branches: now.availableBranches,
+                list: { ...now.list, students: loadedRef.current.students },
+                page: loadedRef.current.page,
+                search: now.searchOverride,
+                query: searchQueryRef.current,
+                scrollY: scrollRef.current,
+            });
+        };
+    }, [restored, entryId]);
 
     const updateUrl = useCallback((b: string, br: string) => {
         const params = new URLSearchParams();
@@ -143,23 +171,25 @@ export default function HomeContent({
         setBatch(b);
         setBranch('All');
         const query = searchQueryRef.current;
-        fetchStudents(b, 'All', query || undefined);
+        load(b, 'All', query);
         updateUrl(b, 'All');
-    }, [fetchStudents, updateUrl]);
+    }, [load, updateUrl]);
 
     const handleBranchChange = useCallback((br: string) => {
         setBranch(br);
         const query = searchQueryRef.current;
-        fetchStudents(batch, br, query || undefined);
+        load(batch, br, query);
         updateUrl(batch, br);
-    }, [batch, fetchStudents, updateUrl]);
+    }, [batch, load, updateUrl]);
 
-    const handleSearchResults = useCallback((results: { students: any[]; total: number; totalPages: number } | null) => {
+    const handleSearchResults = useCallback((results: ResultsPage | null) => {
         setSearchOverride(results);
+        pendingRef.current = false;
     }, []);
 
     const handleSearchQueryChange = useCallback((query: string) => {
         searchQueryRef.current = query;
+        pendingRef.current = query !== '';
     }, []);
 
     return (
@@ -175,12 +205,13 @@ export default function HomeContent({
                 onSearchQueryChange={handleSearchQueryChange}
             />
             <StudentList
-                initialStudents={students}
-                initialTotal={total}
-                initialTotalPages={totalPages}
+                initialStudents={list.students}
+                initialTotal={list.total}
+                initialTotalPages={list.totalPages}
+                initialPage={list.page}
+                onLoaded={handleLoaded}
                 batch={batch}
                 branch={branch}
-                name={currentName}
                 searchOverride={searchOverride}
             />
         </div>

@@ -51,7 +51,6 @@ async function HomeData({
       initialStudents={students}
       initialTotal={total}
       initialTotalPages={totalPages}
-      currentName={currentName}
     />
   );
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { saveRollNo } from '@/components/RollNoSaver';
+import { StudentSearchInput } from '@/components/StudentSearchInput';
 
 export function CompareSearchForm() {
     const router = useRouter();
@@ -17,23 +18,24 @@ export function CompareSearchForm() {
 
     const handleAdd = (e: React.FormEvent) => {
         e.preventDefault();
+        addRoll(input);
+    };
+
+    const addRoll = (value: string) => {
         setError('');
 
-        const cleaned = input.trim().toUpperCase();
+        const cleaned = value.trim().toUpperCase();
 
         if (!cleaned) return;
+
+        if (!/\d/.test(cleaned)) {
+            setError('Pick a student from the list, or enter a full roll number.');
+            return;
+        }
 
         if (rolls.includes(cleaned)) {
             setError('Roll number already added.');
             return;
-        }
-
-        // Roll number validation for multiple colleges
-        // NSUT: 2025UCA1915, DTU: 2K22/EE/138, IGDTUW: varies
-        const rollRegex = /^\d{4}[A-Z]{3}\d{4}$|^\d[A-Z0-9]{1,3}\/[A-Z]{2,4}\/\d{1,4}$/;
-        if (!rollRegex.test(cleaned)) {
-            // Let it pass for now but warn, user might want to try weird formats 
-            // We'll enforce strictly if needed, but for now just let the API 404
         }
 
         const newRolls = [...rolls, cleaned];
@@ -62,14 +64,14 @@ export function CompareSearchForm() {
 
     return (
         <div className="card p-4 sm:p-5">
-            <form onSubmit={handleAdd} className="flex gap-2 max-w-xl">
-                <input
-                    type="text"
-                    aria-label="Roll number to add"
-                    placeholder="Add a roll number, e.g. 2025UCA1915"
+            <form onSubmit={handleAdd} className="relative flex gap-2 max-w-xl">
+                <StudentSearchInput
+                    aria-label="Name or roll number to add"
+                    placeholder="Add by name or roll number"
                     className="input flex-1 min-w-0"
                     value={input}
-                    onChange={(e) => setInput(e.target.value)}
+                    onValueChange={setInput}
+                    onPick={(s) => addRoll(s.rollNo)}
                 />
                 <button type="submit" className="btn-accent">Add</button>
             </form>

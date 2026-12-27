@@ -158,8 +158,8 @@ export default function AboutPage() {
 </p>
 
 <p>
-    While ResultHubDTU was useful, over time it became cluttered with ads and
-    still lacked several features students actually wanted. We decided to build
+    While ResultHubDTU was useful, it lacked several features students
+    actually wanted. We decided to build
     something better - a cleaner platform with a significantly improved UI and
     tools that make exploring academic data easier and more meaningful.
 </p>

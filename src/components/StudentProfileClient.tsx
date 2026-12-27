@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, TrendingUp, TrendingDown, Minus, BookOpen, FlaskConical, Eye, Users, Gift, Columns2 } from 'lucide-react';
 import { SgpaChart } from '@/components/Charts';
 import { GradeBadge } from '@/components/GradeBadge';
@@ -11,6 +12,7 @@ import { SubjectHoverLink } from '@/components/SubjectHoverLink';
 import { fetchStudentProfile, recordProfileView, Student } from '@/lib/data';
 import { GRADE_ORDER, gradeColor, normalizeGrade } from '@/lib/grades';
 import { buildSemesters, defaultDropCount, formatDelta, formatSimulated, getStudyYear, hasSubjects, ordinalYear, recommendDrops } from '@/lib/playground';
+import { backToResults } from '@/lib/resultsMemory';
 import { formatGrade } from '@/lib/utils';
 
 function GradeDistBar({ dist }: { dist: Record<string, number> }) {
@@ -145,6 +147,7 @@ function SemesterSection({ semesters, scores }: {
 // ── Main client component ─────────────────────────────────
 export default function StudentProfileClient({ rollNo }: { rollNo: string }) {
     const { college } = useCollege();
+    const router = useRouter();
     const [student, setStudent] = useState<Student | null>(null);
     const [loading, setLoading] = useState(true);
     const [viewCount, setViewCount] = useState<number | null>(null);
@@ -250,12 +253,10 @@ export default function StudentProfileClient({ rollNo }: { rollNo: string }) {
             <Link
                 href="/result"
                 onClick={(e) => {
-                    // Prefer history back when the user came from within the site,
-                    // so the results list keeps its filters and page.
-                    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
-                        e.preventDefault();
-                        window.history.back();
-                    }
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // opening a new tab
+                    e.preventDefault();
+                    const url = backToResults();
+                    if (url) router.push(url, { scroll: false });
                 }}
                 className="inline-flex items-center gap-1.5 text-sm group"
                 style={{ color: 'var(--text-secondary)' }}

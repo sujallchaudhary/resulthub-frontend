@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { getSavedRollNo, saveRollNo, clearSavedRollNo } from './RollNoSaver';
 import { PageHeader } from './PageHeader';
+import { StudentSearchInput } from './StudentSearchInput';
 import { useCollege } from './CollegeProvider';
 import type { College } from './CollegeProvider';
 
@@ -74,8 +75,13 @@ export function RollNoPrompt({ title, description, buttonLabel, onSubmit, autoLo
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        const cleaned = rollNo.trim().toUpperCase();
-        if (!cleaned) { setError('Enter your roll number'); return; }
+        submitRoll(rollNo);
+    }
+
+    function submitRoll(value: string) {
+        const cleaned = value.trim().toUpperCase();
+        if (!cleaned) { setError('Enter a name or roll number'); return; }
+        if (!/\d/.test(cleaned)) { setError('Pick a student from the list, or enter a full roll number'); return; }
         // Accept NSUT (2024UEE4639), DTU (2K22/EE/138), IGDTUW, or any alphanumeric with slashes
         const rollRegex = /^[A-Z0-9][A-Z0-9\/]{2,}$/;
         if (!rollRegex.test(cleaned)) { setError('Invalid roll number'); return; }
@@ -116,14 +122,14 @@ export function RollNoPrompt({ title, description, buttonLabel, onSubmit, autoLo
         <div className="max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
             <PageHeader center title={title} description={description} />
             <div className="card p-4 sm:p-6">
-                <form onSubmit={handleSubmit} className="flex gap-2">
-                    <input
-                        ref={inputRef}
-                        type="text"
+                <form onSubmit={handleSubmit} className="relative flex gap-2">
+                    <StudentSearchInput
+                        inputRef={inputRef}
                         value={rollNo}
-                        onChange={(e) => { setRollNo(e.target.value.toUpperCase()); setError(''); }}
-                        placeholder={college === 'dtu' ? 'e.g. 2K22/EE/138' : college === 'igdtuw' ? 'e.g. 01234567890' : 'e.g. 2024UEE4639'}
-                        aria-label="Roll number"
+                        onValueChange={(text) => { setRollNo(text.toUpperCase()); setError(''); }}
+                        onPick={(s) => { setRollNo(s.rollNo); submitRoll(s.rollNo); }}
+                        placeholder={college === 'dtu' ? 'Name or 2K22/EE/138' : college === 'igdtuw' ? 'Name or 01234567890' : 'Name or 2024UEE4639'}
+                        aria-label="Name or roll number"
                         aria-invalid={Boolean(error)}
                         className="input mono flex-1 min-w-0"
                         style={{ height: 44, borderColor: error ? 'var(--danger)' : undefined }}

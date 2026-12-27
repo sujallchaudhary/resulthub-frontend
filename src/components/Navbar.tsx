@@ -6,26 +6,28 @@ import { ThemeToggle } from './ThemeToggle';
 import { useState, useRef, useEffect } from 'react';
 import { useCollege, College, COLLEGE_LABELS } from './CollegeProvider';
 
-type NavLink = { href: string; label: string };
-
-// The brand mark links home, so "Home" isn't repeated. Main links sit in the desktop bar,
-// the rest under "More"; below lg (1024px) everything lives in the menu panel.
-const mainLinks: NavLink[] = [
+/**
+ * The brand mark links home, so "Home" isn't repeated. From md (768px) the bar shows as many
+ * links as fit, in this order, and "More" holds the rest; at 1245px everything fits and "More"
+ * goes. Below md everything is in the menu panel. `bar` and `more` switch at the same width,
+ * measured with the widest brand mark (IGDTUW); re-measure if a label or its padding changes.
+ */
+type NavLink = { href: string; label: string; bar?: string; more?: string };
+const navLinks: NavLink[] = [
   { href: '/result', label: 'Results' },
   { href: '/profile', label: 'Profile' },
   { href: '/playground', label: 'Playground' },
-  { href: '/analytics', label: 'Analytics' },
-  { href: '/subjects', label: 'Subjects' },
-  { href: '/compare', label: 'Compare' },
+  { href: '/analytics', label: 'Analytics', bar: 'hidden min-[780px]:block', more: 'min-[780px]:hidden' },
+  { href: '/subjects', label: 'Subjects', bar: 'hidden min-[860px]:block', more: 'min-[860px]:hidden' },
+  { href: '/compare', label: 'Compare', bar: 'hidden min-[940px]:block', more: 'min-[940px]:hidden' },
+  { href: '/bulk', label: 'Bulk', bar: 'hidden min-[990px]:block', more: 'min-[990px]:hidden' },
+  { href: '/battle', label: 'Battle', bar: 'hidden min-[1040px]:block', more: 'min-[1040px]:hidden' },
+  { href: '/twin', label: 'Twin', bar: 'hidden min-[1090px]:block', more: 'min-[1090px]:hidden' },
+  { href: '/wrapped', label: 'Wrapped', bar: 'hidden min-[1170px]:block', more: 'min-[1170px]:hidden' },
+  { href: '/tools/cgpa-calculator', label: 'CGPA Calc', bar: 'hidden min-[1245px]:block', more: 'min-[1245px]:hidden' },
+  { href: '/about', label: 'About', bar: 'hidden min-[1245px]:block', more: 'min-[1245px]:hidden' },
 ];
-const moreLinks: NavLink[] = [
-  { href: '/bulk', label: 'Bulk lookup' },
-  { href: '/battle', label: 'Battle' },
-  { href: '/twin', label: 'Academic twin' },
-  { href: '/wrapped', label: 'Wrapped' },
-  { href: '/tools/cgpa-calculator', label: 'CGPA calculator' },
-  { href: '/about', label: 'About' },
-];
+const moreLinks = navLinks.filter(l => l.more);
 
 const isActive = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(href + '/') || (href === '/profile' && pathname.startsWith('/student/'));
@@ -42,7 +44,6 @@ function MoreMenu({ pathname }: { pathname: string }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   const ref = useRef<HTMLDivElement>(null);
-  const hasActive = moreLinks.some(l => isActive(pathname, l.href));
 
   useEffect(() => {
     if (!open) return;
@@ -54,14 +55,13 @@ function MoreMenu({ pathname }: { pathname: string }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative min-[1245px]:hidden">
       <button
         type="button"
         onClick={() => setOpenPath(open ? null : pathname)}
         aria-expanded={open}
         aria-controls="rh-more-menu"
         className="rh-nav-link inline-flex items-center gap-1 cursor-pointer"
-        style={hasActive ? activeStyle : undefined}
       >
         More
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden>
@@ -74,7 +74,7 @@ function MoreMenu({ pathname }: { pathname: string }) {
             const active = isActive(pathname, l.href);
             return (
               <Link key={l.href} href={l.href} aria-current={active ? 'page' : undefined} onClick={() => setOpenPath(null)}
-                className="px-3 py-2 rounded-lg text-sm font-medium hover:bg-[var(--background)]"
+                className={`px-3 py-2 rounded-lg text-sm font-medium hover:bg-[var(--background)] ${l.more}`}
                 style={active ? activeStyle : { color: 'var(--text-secondary)' }}>
                 {l.label}
               </Link>
@@ -208,15 +208,15 @@ export function Navbar() {
         </Link>
 
         {/* Inline links (desktop) */}
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-0.5 min-w-0 ml-2">
-          {mainLinks.map(link => {
+        <nav aria-label="Main" className="hidden md:flex items-center gap-0.5 min-w-0 ml-2">
+          {navLinks.map(link => {
             const active = isActive(pathname, link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                className="rh-nav-link whitespace-nowrap shrink-0"
+                className={`rh-nav-link whitespace-nowrap shrink-0 ${link.bar ?? ''}`}
                 style={active ? activeStyle : undefined}
               >
                 {link.label}
@@ -231,7 +231,7 @@ export function Navbar() {
           <CollegeSwitch />
           <ThemeToggle />
           <button
-            className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
             onClick={() => setMenuOpen(o => !o)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
@@ -251,15 +251,15 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Menu panel — every link, below lg */}
+      {/* Menu panel — every link, below md */}
       {menuOpen && (
         <div
           id="rh-nav-panel"
-          className="lg:hidden border-t animate-in fade-in slide-in-from-top-1 duration-150"
+          className="md:hidden border-t animate-in fade-in slide-in-from-top-1 duration-150"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
         >
           <nav aria-label="Main menu" className="max-w-7xl mx-auto px-3 sm:px-6 py-3 grid grid-cols-2 sm:grid-cols-3 gap-1">
-            {[...mainLinks, ...moreLinks].map(link => {
+            {navLinks.map(link => {
               const active = isActive(pathname, link.href);
               return (
                 <Link

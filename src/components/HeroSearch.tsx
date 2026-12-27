@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
+import { StudentSearchInput } from '@/components/StudentSearchInput';
 import { parseFullRollNo } from '@/lib/rollNo';
 
 /** Home page search: a full roll number opens the profile, anything else searches names. */
@@ -19,15 +20,14 @@ export function HeroSearch() {
     };
 
     return (
-        <form onSubmit={submit} role="search" className="search-box max-w-xl mx-auto p-1.5 gap-2">
+        <form onSubmit={submit} role="search" className="search-box relative max-w-xl mx-auto p-1.5 gap-2">
             <Search size={18} className="ml-2.5 shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden />
-            <input
-                type="search"
+            <StudentSearchInput
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onValueChange={setText}
+                onPick={(s) => router.push(`/student/${s.rollNo}`)}
                 aria-label="Name or roll number"
                 placeholder="Name or roll number"
-                autoComplete="off"
                 className="flex-1 min-w-0 h-11 bg-transparent text-base"
                 style={{ color: 'var(--text-primary)' }}
             />

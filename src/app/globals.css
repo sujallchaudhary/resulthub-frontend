@@ -415,12 +415,6 @@ details[open]::details-content {
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-@media (min-width: 640px) {
-  .rh-nav-link {
-    padding: 6px 12px;
-  }
-}
-
 .rh-nav-link:hover {
   color: var(--text-primary);
   background-color: var(--background);

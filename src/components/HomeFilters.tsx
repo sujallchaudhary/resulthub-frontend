@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, X, Loader2 } from 'lucide-react';
 import { saveRollNo } from '@/components/RollNoSaver';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
-import { PageHeader } from '@/components/PageHeader';
+import { StudentSearchInput } from '@/components/StudentSearchInput';
 import { parseFullRollNo } from '@/lib/rollNo';
 
 interface HomeFiltersProps {
@@ -37,12 +37,31 @@ export default function HomeFilters({
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const activeBranches = currentBranch === 'All' ? [] : currentBranch.split(',');
-    const years = [...batches].filter((b) => b !== 'All').sort((a, b) => Number(b) - Number(a));
+    const years = [...batches].filter((b) => b !== 'All').sort((a, b) => Number(a) - Number(b));
 
     const openProfile = useCallback((roll: string) => {
         saveRollNo(roll);
         router.push(`/student/${roll}`);
     }, [router]);
+
+    // Keep the search in the URL, without triggering a server re-render.
+    const setUrlName = (name: string) => {
+        const params = new URLSearchParams(window.location.search);
+        if (name) params.set('name', name);
+        else params.delete('name');
+        params.set('page', '1');
+        window.history.replaceState(null, '', `/result?${params.toString()}`);
+    };
+
+    // A full roll number goes straight to the profile. The box is emptied first, so coming
+    // back shows the list that was there before it was typed.
+    const openTypedRoll = useCallback((roll: string) => {
+        setSearchInput('');
+        onSearchQueryChange?.('');
+        onSearchResults?.(null);
+        setUrlName('');
+        openProfile(roll);
+    }, [openProfile, onSearchQueryChange, onSearchResults]);
 
     // Debounced search - fires API call when user stops typing
     const debouncedSearch = useCallback((query: string) => {
@@ -52,11 +71,7 @@ export default function HomeFilters({
         if (!cleaned) {
             onSearchResults?.(null);
             setSearching(false);
-            // Clear URL param without triggering server re-render
-            const params = new URLSearchParams(window.location.search);
-            params.delete('name');
-            params.set('page', '1');
-            window.history.replaceState(null, '', `/result?${params.toString()}`);
+            setUrlName('');
             return;
         }
 
@@ -65,9 +80,10 @@ export default function HomeFilters({
             const roll = parseFullRollNo(cleaned);
             if (roll) {
                 setSearching(false);
-                openProfile(roll);
+                openTypedRoll(roll);
                 return;
             }
+            setUrlName(cleaned);
 
             try {
                 const params = new URLSearchParams();
@@ -92,7 +108,7 @@ export default function HomeFilters({
                 setSearching(false);
             }
         }, 350);
-    }, [currentBatch, currentBranch, onSearchResults, openProfile, college]);
+    }, [currentBatch, currentBranch, onSearchResults, openTypedRoll, college]);
 
     // Clean up timeout on unmount
     useEffect(() => {
@@ -112,7 +128,7 @@ export default function HomeFilters({
         const roll = parseFullRollNo(searchInput);
         if (!roll) return debouncedSearch(searchInput);
         if (debounceRef.current) clearTimeout(debounceRef.current);
-        openProfile(roll);
+        openTypedRoll(roll);
     };
 
     const toggleBranch = (b: string) => {
@@ -128,20 +144,26 @@ export default function HomeFilters({
 
     return (
         <div className="space-y-4">
-            <PageHeader
-                title={`${collegeLabel} results`}
-                description="Search a student, or browse the leaderboard by batch and branch."
-            />
+            <header className="text-center pt-2">
+                <h1
+                    className="text-3xl sm:text-5xl tracking-tight font-black"
+                    style={{ fontFamily: 'var(--font-bungee), Bungee, sans-serif', color: 'var(--text-primary)' }}
+                >
+                    RESULTHUB<span style={{ color: 'var(--accent)' }}>{collegeLabel}</span>
+                </h1>
+                <p className="text-sm mt-1.5" style={{ color: 'var(--text-secondary)' }}>
+                    Results, Leaderboards &amp; Analytics for NSUT, DTU &amp; IGDTUW students
+                </p>
+            </header>
 
-            <form onSubmit={handleSearch} role="search" className="search-box max-w-xl px-3">
+            <form onSubmit={handleSearch} role="search" className="search-box relative max-w-md mx-auto px-3">
                 <Search size={18} className="shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden />
-                <input
-                    type="text"
+                <StudentSearchInput
                     value={searchInput}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onValueChange={setQuery}
+                    onPick={(s) => openProfile(s.rollNo)}
                     aria-label="Name or roll number"
-                    placeholder="Name or roll number"
-                    autoComplete="off"
+                    placeholder="Name or roll no"
                     className="flex-1 min-w-0 h-12 px-2.5 bg-transparent text-base"
                     style={{ color: 'var(--text-primary)', caretColor: 'var(--accent)' }}
                 />
@@ -156,14 +178,14 @@ export default function HomeFilters({
 
             {/* Phones scroll each row sideways, so the list starts on the first screen. */}
             <div className="space-y-2.5">
-                <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5" role="group" aria-label="Batch">
-                    <span className="text-sm font-medium w-14 shrink-0" style={{ color: 'var(--text-secondary)' }}>Batch</span>
+                <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5" role="group" aria-label="Year">
+                    <span className="section-label w-16 shrink-0">Year</span>
                     {pill('All', currentBatch === 'All', () => onBatchChange?.('All'))}
                     {years.map((b) => pill(b, currentBatch === b, () => onBatchChange?.(b)))}
                 </div>
                 {branches.length > 0 && (
                     <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 py-0.5" role="group" aria-label="Branch, pick one or more">
-                        <span className="text-sm font-medium w-14 shrink-0" style={{ color: 'var(--text-secondary)' }}>Branch</span>
+                        <span className="section-label w-16 shrink-0">Branch</span>
                         {pill('All', activeBranches.length === 0, () => onBranchChange?.('All'))}
                         {branches.map((b) => pill(b, activeBranches.includes(b), () => toggleBranch(b)))}
                     </div>

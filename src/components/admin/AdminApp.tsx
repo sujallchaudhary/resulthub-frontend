@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
     LayoutDashboard, GitPullRequestArrow, Inbox, Activity, Users, BookOpen, DatabaseZap, Settings,
-    LogOut, KeyRound, Loader2, ShieldCheck,
+    LogOut, KeyRound, Loader2, ShieldCheck, Gauge,
 } from 'lucide-react';
 import {
     AdminApiError, COLLEGES, College, DEFAULT_PIPELINE_BASE, backend, errMsg, onUnauthorized, pipeline,
@@ -12,6 +12,7 @@ import {
 import { Button, Callout, ErrorBox, Field, PageHeader, Panel, ToastProvider, useToast } from './ui';
 import type { PanelProps, TabId } from './panels/types';
 import { OverviewPanel } from './panels/OverviewPanel';
+import { TrafficPanel } from './panels/TrafficPanel';
 import { PipelinePanel } from './panels/PipelinePanel';
 import { DtuInboxPanel } from './panels/DtuInboxPanel';
 import { JobsPanel } from './panels/JobsPanel';
@@ -22,6 +23,7 @@ import { ThemeToggle } from '../ThemeToggle';
 
 const TABS: { id: TabId; label: string; icon: React.ElementType; pipeline?: boolean }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'traffic', label: 'Traffic & cost', icon: Gauge },
     { id: 'pipeline', label: 'Pipeline', icon: GitPullRequestArrow, pipeline: true },
     { id: 'dtu', label: 'DTU inbox', icon: Inbox, pipeline: true },
     { id: 'jobs', label: 'Jobs & runs', icon: Activity, pipeline: true },
@@ -225,6 +227,7 @@ function Dashboard({ onLogout, hasPipelineToken }: { onLogout: () => void; hasPi
 
                 <main className="p-4 sm:p-6 max-w-[1400px]">
                     {tab === 'overview' && <OverviewPanel {...props} />}
+                    {tab === 'traffic' && <TrafficPanel />}
                     {tab === 'pipeline' && <PipelinePanel {...props} />}
                     {tab === 'dtu' && <DtuInboxPanel {...props} />}
                     {tab === 'jobs' && <JobsPanel {...props} />}

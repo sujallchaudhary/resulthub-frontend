@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type Ref } from 'react';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
+import { studentsPath } from '@/lib/data';
 
 export interface StudentSuggestion {
     rollNo: string;
@@ -56,8 +57,7 @@ export function StudentSearchInput({ value, onValueChange, onPick, inputRef, ...
             const controller = new AbortController();
             request.current = controller;
             try {
-                const params = new URLSearchParams({ query });
-                const res = await fetch(`${getApiUrl(college)}/filter?${params}`, { signal: controller.signal });
+                const res = await fetch(`${getApiUrl(college)}${studentsPath({ query })}`, { signal: controller.signal });
                 const json = res.ok ? await res.json() : null;
                 if (controller.signal.aborted) return;
                 setFound({ college, items: (json?.data ?? []).slice(0, MAX_SUGGESTIONS) });

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Search, X, Loader2 } from 'lucide-react';
 import { saveRollNo } from '@/components/RollNoSaver';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
 import { StudentSearchInput } from '@/components/StudentSearchInput';
+import { studentsPath } from '@/lib/data';
 import { parseFullRollNo } from '@/lib/rollNo';
 
 interface HomeFiltersProps {
@@ -30,9 +31,8 @@ export default function HomeFilters({
     onSearchQueryChange,
 }: HomeFiltersProps) {
     const router = useRouter();
-    const searchParams = useSearchParams();
     const { college, collegeLabel } = useCollege();
-    const [searchInput, setSearchInput] = useState(searchParams.get('name') || '');
+    const [searchInput, setSearchInput] = useState('');
     const [searching, setSearching] = useState(false);
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -86,12 +86,7 @@ export default function HomeFilters({
             setUrlName(cleaned);
 
             try {
-                const params = new URLSearchParams();
-                params.append('query', cleaned);
-                if (currentBatch && currentBatch !== 'All') params.append('year', currentBatch);
-                if (currentBranch && currentBranch !== 'All') params.append('branch', currentBranch);
-
-                const res = await fetch(`${getApiUrl(college)}/filter?${params.toString()}`);
+                const res = await fetch(`${getApiUrl(college)}${studentsPath({ year: currentBatch, branch: currentBranch, query: cleaned })}`);
                 if (!res.ok) throw new Error('Search failed');
 
                 const json = await res.json();
@@ -109,6 +104,12 @@ export default function HomeFilters({
             }
         }, 350);
     }, [currentBatch, currentBranch, onSearchResults, openTypedRoll, college]);
+
+    // Links arrive as ?name=…. Read after mounting: the cached HTML is the same for every URL.
+    useEffect(() => {
+        const name = new URLSearchParams(window.location.search).get('name');
+        if (name) setSearchInput(name);
+    }, []);
 
     // Clean up timeout on unmount
     useEffect(() => {

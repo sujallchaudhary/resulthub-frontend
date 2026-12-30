@@ -259,7 +259,7 @@ export default function AnalyticsDashboardClient() {
                                             </span>
                                         </td>
                                         <td>
-                                            <Link href={`/student/${student.rollNo}`} className="font-medium group-hover:underline" style={{ color: "var(--text-primary)", textDecorationColor: "var(--accent)" }}>
+                                            <Link href={`/student/${student.rollNo}`} prefetch={false} className="font-medium group-hover:underline" style={{ color: "var(--text-primary)", textDecorationColor: "var(--accent)" }}>
                                                 {student.name}
                                             </Link>
                                         </td>

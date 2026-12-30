@@ -6,6 +6,9 @@ interface TwinRollNoPageProps {
     params: Promise<{ rollNo: string[] }>;
 }
 
+// None at build time: each page is made on its first visit, then cached.
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: TwinRollNoPageProps): Promise<Metadata> {
     const rollNo = decodeURIComponent((await params).rollNo.join('/')).toUpperCase();
     return unlistedSeo(`Academic Twins of ${rollNo}`, `Students whose grades and SGPA pattern are closest to ${rollNo}.`);

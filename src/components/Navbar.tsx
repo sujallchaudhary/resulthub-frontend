@@ -74,7 +74,7 @@ function MoreMenu({ pathname }: { pathname: string }) {
           {moreLinks.map(l => {
             const active = isActive(pathname, l.href);
             return (
-              <Link key={l.href} href={l.href} aria-current={active ? 'page' : undefined} onClick={() => setOpenPath(null)}
+              <Link key={l.href} href={l.href} prefetch={false} aria-current={active ? 'page' : undefined} onClick={() => setOpenPath(null)}
                 className={`px-3 py-2 rounded-lg text-sm font-medium hover:bg-[var(--background)] ${l.more}`}
                 style={active ? activeStyle : { color: 'var(--text-secondary)' }}>
                 {l.label}
@@ -201,6 +201,7 @@ export function Navbar() {
         {/* Brand mark — doubles as the Home link */}
         <Link
           href="/"
+          prefetch={false}
           aria-label={`ResultHub ${COLLEGE_LABELS[college]} home`}
           className="shrink-0 flex items-center text-[15px] sm:text-base leading-none tracking-tight"
           style={{ fontFamily: 'var(--font-bungee), Bungee, sans-serif', color: 'var(--text-primary)' }}
@@ -216,6 +217,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
                 aria-current={active ? 'page' : undefined}
                 className={`rh-nav-link whitespace-nowrap shrink-0 ${link.bar ?? ''}`}
                 style={active ? activeStyle : undefined}
@@ -266,6 +268,7 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-[var(--background)]`}
                   style={active

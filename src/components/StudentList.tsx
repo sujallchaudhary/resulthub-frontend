@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { LinkPending } from '@/components/LinkPending';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
+import { studentsPath } from '@/lib/data';
 import { formatGrade } from '@/lib/utils';
 
 interface Student {
@@ -113,6 +114,7 @@ function MobileStudentCard({ student, displayRank }: { student: Student; display
     return (
         <Link
             href={`/student/${student.rollNo}`}
+            prefetch={false}
             className="block card p-4 active:scale-[0.99] transition-transform"
         >
             <div className="flex items-start justify-between gap-3 mb-2">
@@ -199,13 +201,7 @@ export default function StudentList({
         const nextPage = page + 1;
 
         try {
-            const params = new URLSearchParams();
-            params.append('page', nextPage.toString());
-            if (batch && batch !== 'All') params.append('year', batch);
-            if (branch && branch !== 'All') params.append('branch', branch);
-
-            const endpoint = (batch === 'All' && branch === 'All') ? '/students' : '/filter';
-            const res = await fetch(`${getApiUrl(college)}${endpoint}?${params.toString()}`);
+            const res = await fetch(`${getApiUrl(college)}${studentsPath({ page: nextPage, year: batch, branch })}`);
 
             if (!res.ok) throw new Error('Failed to fetch');
 
@@ -290,6 +286,7 @@ export default function StudentList({
                                         <td className="truncate">
                                             <Link
                                                 href={`/student/${s.rollNo}`}
+                                                prefetch={false}
                                                 className="font-medium hover:underline"
                                                 style={{ color: 'var(--text-primary)', textDecorationColor: 'var(--accent)' }}
                                             >

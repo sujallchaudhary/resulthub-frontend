@@ -6,6 +6,9 @@ interface Props {
     params: Promise<{ slug: string[] }>;
 }
 
+// None at build time: each page is made on its first visit, then cached.
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const rollNo = decodeURIComponent(slug.slice(0, -1).join('/')).toUpperCase();

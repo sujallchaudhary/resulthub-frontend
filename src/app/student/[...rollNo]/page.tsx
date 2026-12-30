@@ -10,6 +10,9 @@ type Props = { params: Promise<{ rollNo: string[] }> };
 // DTU roll numbers contain slashes (2K22/EE/138), hence the catch-all segment.
 const toRollNo = (parts: string[]) => decodeURIComponent(parts.join('/')).toUpperCase();
 
+// None at build time: each page is made on its first visit, then cached.
+export const generateStaticParams = () => [];
+
 // No loading.tsx here or above: it would send a 200 before we know whether the student exists.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const rollNo = toRollNo((await params).rollNo);

@@ -16,4 +16,4 @@ export interface PanelProps {
     goTo: (tab: TabId) => void;
 }
 
-export type TabId = 'overview' | 'pipeline' | 'dtu' | 'jobs' | 'students' | 'subjects' | 'caches' | 'settings';
+export type TabId = 'overview' | 'traffic' | 'pipeline' | 'dtu' | 'jobs' | 'students' | 'subjects' | 'caches' | 'settings';

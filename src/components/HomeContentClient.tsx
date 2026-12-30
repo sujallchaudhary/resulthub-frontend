@@ -1,19 +1,15 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
+import { Suspense, useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import HomeFilters from '@/components/HomeFilters';
 import StudentList from '@/components/StudentList';
 import { useCollege, getApiUrl } from '@/components/CollegeProvider';
+import { studentsPath } from '@/lib/data';
 import { newResultsId, resultsToRestore, saveResults, tagResultsEntry, type ResultsPage } from '@/lib/resultsMemory';
 
 async function fetchPage(base: string, batch: string, branch: string, query?: string): Promise<ResultsPage | null> {
-    const params = new URLSearchParams({ page: '1' });
-    if (batch !== 'All') params.append('year', batch);
-    if (branch !== 'All') params.append('branch', branch);
-    if (query) params.append('query', query);
-    const endpoint = batch === 'All' && branch === 'All' && !query ? '/students' : '/filter';
-    const res = await fetch(`${base}${endpoint}?${params.toString()}`);
+    const res = await fetch(`${base}${studentsPath({ year: batch, branch, query })}`);
     const json = res.ok ? await res.json() : null;
     if (!json?.success) return null;
     return {
@@ -21,6 +17,13 @@ async function fetchPage(base: string, batch: string, branch: string, query?: st
         total: json.pagination?.total || json.data.length,
         totalPages: json.pagination?.totalPages || 1,
     };
+}
+
+/** Its own component inside <Suspense>: useSearchParams would otherwise keep the list out of the static HTML. */
+function OnUrlChange({ run }: { run: () => void }) {
+    const searchParams = useSearchParams();
+    useEffect(run, [searchParams, run]);
+    return null;
 }
 
 interface HomeContentProps {
@@ -115,13 +118,12 @@ export default function HomeContent({
 
     // Remember the page when leaving it. Scroll is tracked as it happens: by the time this
     // unmounts, the next page may already have changed it.
-    const searchParams = useSearchParams();
     const urlRef = useRef('');
-    useEffect(() => {
+    const rememberUrl = useCallback(() => {
         if (window.location.pathname !== '/result') return;
         urlRef.current = window.location.pathname + window.location.search;
         tagResultsEntry(entryId); // changing the URL drops the tag
-    }, [searchParams, entryId]);
+    }, [entryId]);
     const scrollRef = useRef(restored?.scrollY ?? 0);
     const loadedRef = useRef({ students: list.students, page: list.page });
     const latestRef = useRef({ college, batch, branch, availableBatches, availableBranches, list, searchOverride });
@@ -194,6 +196,7 @@ export default function HomeContent({
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+            <Suspense fallback={null}><OnUrlChange run={rememberUrl} /></Suspense>
             <HomeFilters
                 batches={availableBatches}
                 branches={availableBranches}

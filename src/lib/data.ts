@@ -175,12 +175,31 @@ export interface WrappedData {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.resulthubnsut.com/api';
 
+/** Seconds the server keeps API data. Browsers ignore it and follow the API's Cache-Control. */
+const DATA_TTL = 86400;
+
+/**
+ * Path of a page of students. Always built here, so the same list has the same URL everywhere
+ * and Cloudflare stores it once. The API's search ignores case.
+ */
+export function studentsPath({ page = 1, year = 'All', branch = 'All', query = '' }: {
+    page?: number; year?: string; branch?: string; query?: string;
+}): string {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('query', query.trim().toLowerCase());
+    if (year && year !== 'All') params.set('year', year);
+    if (branch && branch !== 'All') params.set('branch', branch.split(',').sort().join(','));
+    const endpoint = params.size > 0 ? '/filter' : '/students';
+    if (page > 1) params.set('page', String(page));
+    return params.size > 0 ? `${endpoint}?${params}` : endpoint;
+}
+
 function apiUrl(college: string = 'nsut'): string {
     return `${API_BASE_URL}/${college}`;
 }
 
 export const fetchStudents = async (page: number = 1, college: string = 'nsut'): Promise<PaginatedResponse<Student>> => {
-    const res = await fetch(`${apiUrl(college)}/students?page=${page}`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${apiUrl(college)}/students?page=${page}`, { next: { revalidate: DATA_TTL } });
     if (!res.ok) throw new Error('Failed to fetch students');
     return res.json();
 };
@@ -189,25 +208,15 @@ export const fetchFilteredStudents = async (
     year: string,
     branch: string,
     page: number = 1,
-    name?: string,
     college: string = 'nsut'
 ): Promise<PaginatedResponse<Student>> => {
-    const params = new URLSearchParams();
-    params.append('page', page.toString());
-
-    if (year && year !== 'All') params.append('year', year);
-    if (branch && branch !== 'All') params.append('branch', branch);
-    if (name) params.append('name', name);
-
-    const endpoint = (year === 'All' && branch === 'All' && !name) ? '/students' : '/filter';
-
-    const res = await fetch(`${apiUrl(college)}${endpoint}?${params.toString()}`, { cache: 'no-store' });
+    const res = await fetch(`${apiUrl(college)}${studentsPath({ page, year, branch })}`, { next: { revalidate: DATA_TTL } });
     if (!res.ok) throw new Error('Failed to fetch filtered students');
     return res.json();
 };
 
 export const fetchStudentProfile = async (rollNo: string, college: string = 'nsut'): Promise<Student | null> => {
-    const res = await fetch(`${apiUrl(college)}/students/${rollNo}`, { cache: 'no-store' });
+    const res = await fetch(`${apiUrl(college)}/students/${rollNo}`);
     if (!res.ok) {
         if (res.status === 404) return null;
         throw new Error('Failed to fetch student profile');
@@ -232,7 +241,7 @@ export const recordProfileView = async (rollNo: string, college: string = 'nsut'
 // others, with cached responses so metadata fetches don't hammer the API.
 
 export const fetchStats = async (college: string = 'nsut') => {
-    const res = await fetch(`${apiUrl(college)}/stats`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${apiUrl(college)}/stats`, { next: { revalidate: DATA_TTL } });
     if (!res.ok) throw new Error('Failed to fetch stats');
     const json = await res.json();
     return json.data;
@@ -247,7 +256,7 @@ export const fetchSubjectAnalytics = async (
     if (filters.year) params.set('year', filters.year);
     if (filters.branch) params.set('branch', filters.branch);
     const qs = params.toString() ? `?${params}` : '';
-    const res = await fetch(`${apiUrl(college)}/subjects/${encodeURIComponent(code.trim())}/analytics${qs}`, { cache: 'no-store' });
+    const res = await fetch(`${apiUrl(college)}/subjects/${encodeURIComponent(code.trim())}/analytics${qs}`);
     if (!res.ok) {
         if (res.status === 404) return null;
         throw new Error('Failed to fetch subject analytics');
@@ -258,7 +267,7 @@ export const fetchSubjectAnalytics = async (
 
 export const fetchSubjectCodes = async (college: string = 'nsut'): Promise<string[]> => {
     try {
-        const res = await fetch(`${apiUrl(college)}/subjects/codes`, { next: { revalidate: 3600 } });
+        const res = await fetch(`${apiUrl(college)}/subjects/codes`, { next: { revalidate: DATA_TTL } });
         if (!res.ok) return [];
         const json = await res.json();
         return json.data ?? [];
@@ -288,7 +297,7 @@ const KNOWN_YEARS = ['2025', '2024', '2023', '2022'];
 // Fetch available filter options (years & branches) from the API
 export const fetchFilterOptions = async (college: string = 'nsut'): Promise<{ years: string[]; branches: string[] }> => {
     try {
-        const res = await fetch(`${apiUrl(college)}/filter/options`, { next: { revalidate: 3600 } });
+        const res = await fetch(`${apiUrl(college)}/filter/options`, { next: { revalidate: DATA_TTL } });
         if (res.ok) {
             const json = await res.json();
             if (json.success && json.data) {
@@ -326,7 +335,7 @@ export class ApiMessageError extends Error {
 }
 
 export const fetchWrapped = async (rollNo: string, semester: number, college: string = 'nsut'): Promise<WrappedData | null> => {
-    const res = await fetch(`${apiUrl(college)}/wrapped/${rollNo.trim().toUpperCase()}/${semester}`, { cache: 'no-store' });
+    const res = await fetch(`${apiUrl(college)}/wrapped/${rollNo.trim().toUpperCase()}/${semester}`);
     if (!res.ok) {
         if (res.status === 404 || res.status === 429) {
             const body = await res.json().catch(() => null);
@@ -357,7 +366,7 @@ export interface BattleData {
 
 export const fetchBattle = async (type: 'branch' | 'year', a: string, b: string, college: string = 'nsut'): Promise<BattleData | null> => {
     const params = new URLSearchParams({ type, a, b });
-    const res = await fetch(`${apiUrl(college)}/stats/battle?${params}`, { cache: 'no-store' });
+    const res = await fetch(`${apiUrl(college)}/stats/battle?${params}`);
     if (!res.ok) return null;
     const json = await res.json();
     return json.data;

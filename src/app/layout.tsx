@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Bungee } from 'next/font/google';
 import Link from 'next/link';
-import { headers } from 'next/headers';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { CollegeProvider } from '@/components/CollegeProvider';
@@ -121,13 +120,12 @@ export const metadata: Metadata = {
   },
 };
 
-const BOT_PATTERN = /bot|crawl|spider|slurp|facebookexternalhit|bingpreview|linkedinbot|twitterbot|whatsapp|telegrambot|googlebot|yandex|baiduspider|duckduckbot/i;
+// Every page is built once and kept by Cloudflare for a day (lib/cacheBriefly.ts shortens that
+// when data is missing). Reading headers(), cookies() or searchParams on the server turns this
+// off, and in this layout it would do so for the whole site.
+export const revalidate = 86400;
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const headersList = await headers();
-  const userAgent = headersList.get('user-agent') || '';
-  const isBot = BOT_PATTERN.test(userAgent);
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} ${bungee.variable}`} suppressHydrationWarning>
       <head>
@@ -189,7 +187,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body style={{ fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
         <ThemeProvider>
-          <CollegeProvider isBot={isBot}>
+          <CollegeProvider>
           <PublicChrome><CollegePicker /></PublicChrome>
           <div className="min-h-screen flex flex-col overflow-x-clip" style={{ backgroundColor: 'var(--background)' }}>
 
@@ -207,12 +205,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
                   <FooterBrand />
                   <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-                    <Link href="/dtu" className="hover:underline">Result Hub DTU</Link>
-                    <Link href="/guides" className="hover:underline">Guides</Link>
-                    <Link href="/about" className="hover:underline">About</Link>
-                    <Link href="/contact" className="hover:underline">Contact</Link>
-                    <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
-                    <Link href="/terms" className="hover:underline">Terms</Link>
+                    <Link href="/dtu" prefetch={false} className="hover:underline">Result Hub DTU</Link>
+                    <Link href="/guides" prefetch={false} className="hover:underline">Guides</Link>
+                    <Link href="/about" prefetch={false} className="hover:underline">About</Link>
+                    <Link href="/contact" prefetch={false} className="hover:underline">Contact</Link>
+                    <Link href="/privacy" prefetch={false} className="hover:underline">Privacy Policy</Link>
+                    <Link href="/terms" prefetch={false} className="hover:underline">Terms</Link>
                   </div>
                 </div>
               </footer>

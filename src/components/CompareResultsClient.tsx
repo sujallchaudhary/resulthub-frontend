@@ -56,7 +56,7 @@ export function CompareResultsClient({ rolls }: { rolls: string[] }) {
         <div className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {students.map((stu) => (
-                    <Link key={stu.rollNo} href={`/student/${stu.rollNo}`} className="card-hover p-4 sm:p-5 block">
+                    <Link key={stu.rollNo} href={`/student/${stu.rollNo}`} prefetch={false} className="card-hover p-4 sm:p-5 block">
                         <div className="flex justify-between items-start mb-4">
                             <div>
                                 <h3 className="text-xl font-bold truncate max-w-[200px]" style={{ color: 'var(--text-primary)' }} title={stu.name}>

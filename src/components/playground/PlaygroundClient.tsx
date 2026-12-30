@@ -96,7 +96,7 @@ function PlaygroundEditor({ student, semesters }: { student: Student; semesters:
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-            <Link href={`/student/${student.rollNo}`} className="inline-flex items-center gap-1.5 text-sm hover:underline" style={{ color: 'var(--text-secondary)' }}>
+            <Link href={`/student/${student.rollNo}`} prefetch={false} className="inline-flex items-center gap-1.5 text-sm hover:underline" style={{ color: 'var(--text-secondary)' }}>
                 <ArrowLeft size={14} /> Full profile
             </Link>
 

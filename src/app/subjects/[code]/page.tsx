@@ -8,6 +8,9 @@ type Props = { params: Promise<{ code: string }> };
 
 const toCode = (raw: string) => decodeURIComponent(raw).trim().toUpperCase();
 
+// None at build time: each page is made on its first visit, then cached.
+export const generateStaticParams = () => [];
+
 // No loading.tsx here or above: it would send a 200 before we know whether the subject exists.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const code = toCode((await params).code);

@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { collegeOfRoll, type CollegeId } from './rollNo';
+import { cacheBriefly } from './cacheBriefly';
 import type { Student, SubjectAnalytics } from './data';
 
 // Server-side lookups for pages whose URL doesn't name the college.
@@ -13,7 +14,7 @@ export type Lookup<T> = { status: 'found'; data: T; college: CollegeId } | { sta
 async function lookup<T>(colleges: CollegeId[], path: string): Promise<Lookup<T>> {
     const results = await Promise.all(colleges.map(async (college): Promise<Lookup<T>> => {
         try {
-            const res = await fetch(`${API}/${college}${path}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+            const res = await fetch(`${API}/${college}${path}`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(8000) });
             if (res.status === 404) return { status: 'missing' };
             const data = res.ok ? (await res.json())?.data : null;
             return data ? { status: 'found', data, college } : { status: 'error' };
@@ -21,7 +22,11 @@ async function lookup<T>(colleges: CollegeId[], path: string): Promise<Lookup<T>
             return { status: 'error' };
         }
     }));
-    return results.find((r) => r.status === 'found') ?? results.find((r) => r.status === 'error') ?? { status: 'missing' };
+    const found = results.find((r) => r.status === 'found');
+    if (found) return found;
+    // The record may be added, or the API back up, long before tomorrow.
+    await cacheBriefly();
+    return results.find((r) => r.status === 'error') ?? { status: 'missing' };
 }
 
 export const findStudent = cache((rollNo: string) => {

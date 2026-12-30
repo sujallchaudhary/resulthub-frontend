@@ -28,6 +28,8 @@ const COLLEGE_THEMES: Record<College, { light: Record<string, string>; dark: Rec
   },
 };
 
+const BOT_PATTERN = /bot|crawl|spider|slurp|facebookexternalhit|bingpreview|whatsapp|yandex/i;
+
 interface CollegeContextType {
   college: College;
   setCollege: (college: College) => void;
@@ -37,7 +39,7 @@ interface CollegeContextType {
 
 const CollegeContext = createContext<CollegeContextType | undefined>(undefined);
 
-export function CollegeProvider({ children, isBot = false }: { children: React.ReactNode; isBot?: boolean }) {
+export function CollegeProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // A page about one student belongs to that student's college, whatever was chosen before.
   // Worked out while rendering, so the server and search engines get the right one too.
@@ -65,7 +67,7 @@ export function CollegeProvider({ children, isBot = false }: { children: React.R
     }
 
     // Bots have no saved choice and shouldn't see the picker.
-    if (isBot) return;
+    if (BOT_PATTERN.test(navigator.userAgent)) return;
 
     const stored = localStorage.getItem('college') as College | null;
     if (stored && ['nsut', 'dtu', 'igdtuw'].includes(stored)) {
@@ -74,7 +76,7 @@ export function CollegeProvider({ children, isBot = false }: { children: React.R
     } else {
       setHasChosen(false);
     }
-  }, [isBot]);
+  }, []);
 
   // Remember the college after moving to another student's page.
   useEffect(() => {

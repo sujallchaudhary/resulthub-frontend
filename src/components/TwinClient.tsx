@@ -114,7 +114,7 @@ export default function TwinClient({ initialRollNo, autoLoad = false }: TwinClie
                     </div>
                     <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
                         Showing twins for{' '}
-                        <Link href={`/student/${student.rollNo}`} className="font-semibold underline" style={{ color: 'var(--accent)' }}>
+                        <Link href={`/student/${student.rollNo}`} prefetch={false} className="font-semibold underline" style={{ color: 'var(--accent)' }}>
                             {student.name}
                         </Link>
                         {' '}({student.rollNo})
@@ -250,6 +250,7 @@ export default function TwinClient({ initialRollNo, autoLoad = false }: TwinClie
                             {/* View profile link */}
                             <Link
                                 href={`/student/${twin.rollNo}`}
+                                prefetch={false}
                                 className="flex items-center justify-center gap-1.5 w-full py-2 rounded-lg border text-xs font-medium transition-colors"
                                 style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
                             >

@@ -1,5 +1,8 @@
+import { Suspense } from 'react';
 import { pageSeo } from '@/lib/seo';
 import { ToolGuide } from '@/components/content/ToolGuide';
+import { CompareGate } from '@/components/CompareGate';
+import { CompareView } from '@/components/CompareView';
 
 export const metadata = pageSeo({
     title: 'Compare NSUT & DTU Students by SGPA',
@@ -7,33 +10,17 @@ export const metadata = pageSeo({
     path: '/compare',
 });
 
-import { CompareSearchForm } from '@/components/CompareSearchForm';
-import { CompareGate } from '@/components/CompareGate';
-import { CompareResultsClient } from '@/components/CompareResultsClient';
-import { PageHeader } from '@/components/PageHeader';
-
-export default async function ComparePage({ searchParams }: { searchParams: Promise<{ rolls?: string }> }) {
-    const params = await searchParams;
-    const rollsArray = params.rolls ? params.rolls.split(',').filter(Boolean) : [];
-
-    if (rollsArray.length === 0) {
-        return (
-            <>
-                <CompareGate />
-                <ToolGuide tool="compare" />
-            </>
-        );
-    }
-
-    const cappedRolls = rollsArray.slice(0, 10);
-
+// ?rolls= is read in the browser, so one cached page serves every comparison.
+export default function ComparePage() {
+    const empty = (
+        <>
+            <CompareGate />
+            <ToolGuide tool="compare" />
+        </>
+    );
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-            <PageHeader title="Compare" description="Up to 10 students side by side." />
-
-            <CompareSearchForm />
-
-            <CompareResultsClient rolls={cappedRolls} />
-        </div>
+        <Suspense fallback={empty}>
+            <CompareView empty={empty} />
+        </Suspense>
     );
 }

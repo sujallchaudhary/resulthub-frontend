@@ -129,6 +129,7 @@ export function AcademicTwins({ rollNo, autoFetch = false }: { rollNo: string; a
                                 </div>
                                 <Link
                                     href={`/student/${twin.rollNo}`}
+                                    prefetch={false}
                                     className="p-1.5 rounded-lg border transition-colors"
                                     style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
                                 >

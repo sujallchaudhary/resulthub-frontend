@@ -158,14 +158,16 @@ export default function StudentProfileClient({ rollNo, initial }: {
     const [viewCount, setViewCount] = useState<number | null>(initial?.student.profile_views ?? null);
 
     useEffect(() => {
-        if (initial) return;
-        setLoading(true);
+        if (!initial) setLoading(true);
+        // Also when the page came with the data: that HTML can be a day old, while the API's
+        // cache is purged as soon as new results are added.
         fetchStudentProfile(rollNo, college)
             .then((s) => {
+                if (!s) return;
                 setStudent(s);
-                if (s) setViewCount((prev) => prev ?? s.profile_views ?? 0);
+                setViewCount((prev) => prev ?? s.profile_views ?? 0);
             })
-            .catch(() => setStudent(null))
+            .catch(() => { /* keep what the page came with, if anything */ })
             .finally(() => setLoading(false));
     }, [rollNo, college, initial]);
 
@@ -322,6 +324,7 @@ export default function StudentProfileClient({ rollNo, initial }: {
             {scores.length > 0 && (
                 <Link
                     href={playgroundHref}
+                    prefetch={false}
                     className="group flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl px-4 sm:px-5 py-4 border transition-colors hover:border-[var(--accent)]"
                     style={{ backgroundColor: 'var(--accent-light)', borderColor: 'var(--accent-light-border)' }}
                 >
@@ -358,7 +361,7 @@ export default function StudentProfileClient({ rollNo, initial }: {
                 )}
                 <nav aria-label="More about this student" className={`grid gap-3 ${hasTrend ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3'}`}>
                     {related.map(({ href, icon: Icon, title, text }) => (
-                        <Link key={href} href={href} className="card-hover px-4 py-3.5 flex items-center gap-3.5">
+                        <Link key={href} href={href} prefetch={false} className="card-hover px-4 py-3.5 flex items-center gap-3.5">
                             <Icon size={20} className="shrink-0" style={{ color: 'var(--accent)' }} />
                             <span className="min-w-0 flex-1">
                                 <span className="block font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>{title}</span>

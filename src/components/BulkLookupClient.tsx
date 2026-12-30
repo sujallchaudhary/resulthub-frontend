@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Loader2, Copy, Check, ClipboardList, ArrowRight, AlertCircle, RotateCcw } from 'lucide-react';
 import { useCollege, getApiUrl, College } from '@/components/CollegeProvider';
 import { Segmented } from '@/components/Segmented';
-import { fetchStudentProfile, Student } from '@/lib/data';
+import { fetchStudentProfile, studentsPath, Student } from '@/lib/data';
 import { parseRoster, normalizeName, ParsedEntry } from '@/lib/bulkParse';
 import { buildSemesters, defaultDropCount, formatDelta, formatSimulated, getStudyYear, hasSubjects, recommendDrops, type DropCount } from '@/lib/playground';
 import { formatGrade } from '@/lib/utils';
@@ -147,11 +147,7 @@ async function resolveEntry(entry: ParsedEntry, college: College, yearFilter: st
 
     for (const attempt of attempts) {
         try {
-            const params = new URLSearchParams();
-            params.append('query', attempt.query);
-            if (attempt.year) params.append('year', attempt.year);
-
-            const res = await fetch(`${getApiUrl(college)}/filter?${params.toString()}`);
+            const res = await fetch(`${getApiUrl(college)}${studentsPath({ query: attempt.query, year: attempt.year })}`);
             if (!res.ok) continue;
             const json = await res.json();
             const data: Student[] = json?.data ?? [];
@@ -228,7 +224,7 @@ function MatchRow({ match, mode, onLoadDrop }: { match: Match; mode: DropMode; o
             className="grid grid-cols-[4.5rem_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_13rem] gap-x-4 gap-y-2 items-center px-3 sm:px-4 py-3 rounded-lg"
             style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)' }}
         >
-            <Link href={`/student/${match.rollNo}`} className="min-w-0 col-span-2 sm:col-span-1 group">
+            <Link href={`/student/${match.rollNo}`} prefetch={false} className="min-w-0 col-span-2 sm:col-span-1 group">
                 <p className="font-semibold text-sm truncate group-hover:underline" style={{ color: 'var(--text-primary)' }}>
                     {match.name}
                 </p>

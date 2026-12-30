@@ -139,6 +139,17 @@ export interface CollegeOverview {
 }
 export interface Overview { storage: StorageInfo; colleges: CollegeOverview[] }
 
+export interface TrafficSide { requests: number; bytes: number; origin_requests: number; origin_bytes: number }
+export interface TrafficDay { date: string; site: TrafficSide; api: TrafficSide }
+export type Traffic = { configured: false } | {
+    configured: true; generated_at: string;
+    /** UTC days, oldest first; the last is today so far. */
+    daily: TrafficDay[];
+    /** Last 24 hours; null when Cloudflare refused the query. */
+    routes: { service: 'site' | 'api'; route: string; requests: number; bytes: number }[] | null;
+    errors: { site: number; api: number } | null;
+};
+
 export interface Paged<T> { items: T[]; page: number; totalPages: number; total: number }
 
 export interface AdminStudentRow {
@@ -222,6 +233,8 @@ export const backend = {
     session: (token?: string) => request<{ colleges: College[] }>('backend', '/session', { token }),
     /** Cached 60s server-side (cold call ≈5s); refresh=true bypasses the cache. */
     overview: (refresh = false) => request<Overview>('backend', '/overview', { query: { refresh: refresh ? 1 : undefined } }),
+    /** Cloudflare's figures, cached 10 minutes server-side. */
+    traffic: (days: number) => request<Traffic>('backend', '/traffic', { query: { days } }),
     clearCache: (c: College, scope: 'all' | 'stats' | 'subjects' | 'wrapped' | 'battle') =>
         request<{ deleted: number }>('backend', `/${c}/cache/clear`, { method: 'POST', body: { scope } }),
     recomputeStats: (c: College) =>

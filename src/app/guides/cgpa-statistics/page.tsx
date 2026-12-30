@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { GuidePage, guideMetadata } from '@/components/content/GuidePage';
 
 import { fetchStats } from '@/lib/data';
+import { cacheBriefly } from '@/lib/cacheBriefly';
 
 export const metadata = guideMetadata('cgpa-statistics');
-export const dynamic = 'force-dynamic'; // the figures are cached for an hour in fetchStats
 
 interface BatchStats {
     overall: { totalStudents: number; averageCGPA: number };
@@ -33,6 +33,7 @@ export default async function Page() {
         return { ...c, batches: Object.entries(stats ?? {}).filter(([, b]) => b?.overall?.totalStudents > 0).sort(([a], [b]) => Number(a) - Number(b)) };
     }));
     const available = colleges.filter((c) => c.batches.length > 0);
+    if (available.length < colleges.length) await cacheBriefly();
 
     return (
         <GuidePage slug="cgpa-statistics">

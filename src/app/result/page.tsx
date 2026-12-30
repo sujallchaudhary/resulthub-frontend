@@ -1,6 +1,7 @@
-export const dynamic = 'force-dynamic';
-
 import { pageSeo } from '@/lib/seo';
+import { fetchFilteredStudents, fetchFilterOptions, Student } from '@/lib/data';
+import { cacheBriefly } from '@/lib/cacheBriefly';
+import HomeContent from '@/components/HomeContentClient';
 
 export const metadata = pageSeo({
     title: 'NSUT & DTU Results with SGPA and Ranks',
@@ -8,30 +9,18 @@ export const metadata = pageSeo({
     path: '/result',
 });
 
-import { Suspense } from 'react';
-import { fetchFilteredStudents, fetchFilterOptions, Student } from '@/lib/data';
-import HomeContent from '@/components/HomeContentClient';
-
-// ── Server data fetcher ─────────────────────────────────
-async function HomeData({
-  searchParams,
-}: {
-  searchParams?: Promise<{ batch?: string; branch?: string; page?: string; name?: string }>;
-}) {
-  const resolved = await searchParams;
-  const { years, branches: allBranches } = await fetchFilterOptions();
-  const batches = years;
-  const currentBatch = resolved?.batch || (batches.includes('2024') ? '2024' : batches[0]) || 'All';
-  const currentBranch = resolved?.branch || 'All';
-  const branches = allBranches;
-  const currentName = resolved?.name || '';
+// The same page for everyone, so Cloudflare can keep it: reading searchParams here would make
+// every visit a server render. HomeContent applies ?batch=, ?branch= and ?name= in the browser.
+export default async function ResultPage() {
+  const { years: batches, branches } = await fetchFilterOptions();
+  const batch = (batches.includes('2024') ? '2024' : batches[0]) || 'All';
 
   let students: Student[] = [];
   let total = 0;
   let totalPages = 1;
 
   try {
-    const res = await fetchFilteredStudents(currentBatch, currentBranch, 1, currentName);
+    const res = await fetchFilteredStudents(batch, 'All');
     if (res.success) {
       students = res.data;
       total = res.pagination.total;
@@ -40,33 +29,17 @@ async function HomeData({
   } catch (e) {
     console.error('Failed to load students:', e);
   }
+  if (students.length === 0) await cacheBriefly();
 
   return (
     <HomeContent
       batches={batches}
       branches={branches}
-      currentBatch={currentBatch}
-      currentBranch={currentBranch}
+      currentBatch={batch}
+      currentBranch="All"
       initialStudents={students}
       initialTotal={total}
       initialTotalPages={totalPages}
     />
-  );
-}
-
-export default async function ResultPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ batch?: string; branch?: string; page?: string; name?: string }>;
-}) {
-  return (
-    <Suspense fallback={
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div className="h-40 skeleton rounded-xl" />
-        <div className="h-[500px] skeleton rounded-xl" />
-      </div>
-    }>
-      <HomeData searchParams={searchParams} />
-    </Suspense>
   );
 }
